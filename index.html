@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=yes">
+<title>Сергей Косов · Управление персоналом</title>
+<script>
+// Capture the initial payload before the Bridge script loads; only accept the
+// documented parent-window message from the Notibot domain.
+window.sergeyNotibotInit = null;
+window.addEventListener('message', function(event){
+  if(window.parent===window || event.source!==window.parent || !/^https:\/\/(?:[a-z0-9-]+\.)*notibot\.ru(?::\d+)?$/i.test(event.origin))return;
+  let message=event.data;
+  if(typeof message==='string'){try{message=JSON.parse(message)}catch(e){return}}
+  if(!message||message.type!=='NOTIBOT_INIT')return;
+  window.sergeyNotibotInit=message.data||message;
+  if(typeof refreshVisitorGreeting==='function')refreshVisitorGreeting(window.sergeyNotibotInit);
+});
+</script>
+<script src="https://list.notibot.ru/notibot-bridge.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{colors:{canvas:'#FFFFFF',surface:'#FFFFFF',line:'#111111',pri:'#E5261B',acc:'#E5261B',ink:'#111111',muted:'#111111'},fontFamily:{head:['Manrope','sans-serif'],ui:['Inter','Roboto','sans-serif']}}}}
+</script>
+<style>
+/* STRICT BRAND PALETTE: BLACK #111111 / RED #E5261B / WHITE #FFFFFF */
+:root{
+  --black:#111111;
+  --red:#E5261B;
+  --white:#FFFFFF;
+  --black-line:rgba(17,17,17,.18);
+  --black-shadow:rgba(17,17,17,.08);
+  --red-shadow:rgba(215,25,32,.18);
+}
+html,body{
+  width:100%;height:100%;min-height:100%;
+  margin:0;overflow:hidden;
+  background:var(--white)!important;color:var(--black)!important;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  font-family:'Inter','Roboto',sans-serif;
+  font-size:16px;padding:0!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#appScroll{
+  display:block;position:relative;width:100%;
+  height:100vh;height:100dvh;min-height:100%;
+  overflow-x:hidden;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;touch-action:pan-y;
+  scrollbar-width:thin;background:var(--white)!important;
+  color:var(--black)!important;scroll-behavior:smooth;
+}
+#appScroll>*{max-width:100%}
+.tap{transition:transform .15s}
+.tap:active{transform:scale(.985)}
+.snap{
+  display:flex;overflow-x:auto;scroll-snap-type:x mandatory;
+  gap:12px;padding:0 20px;scrollbar-width:none;
+  user-select:none;-webkit-user-select:none;
+}
+.snap::-webkit-scrollbar{display:none}
+.snap>*{scroll-snap-align:start;flex:none}
+.acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}
+.acc.open{grid-template-rows:1fr}
+.acc>div{overflow:hidden}
+.field{
+  width:100%;background:var(--white)!important;
+  border:1px solid var(--black)!important;
+  border-radius:13px;padding:14px 16px;
+  font-size:16px;outline:none;color:var(--black)!important;
+}
+.field:focus{border-color:var(--red)!important;box-shadow:0 0 0 3px var(--red-shadow)}
+.field::placeholder{color:var(--black)!important;opacity:1}
+.sheet{display:none;transform:translateY(100%);transition:transform .35s ease}
+.sheet.show{display:block}
+.sheet.open{transform:none}
+#ov:not(.show){display:none!important}
+.flip{perspective:1200px;height:365px}
+.flip-in{
+  position:relative;width:100%;height:100%;
+  transition:transform .7s cubic-bezier(.3,.7,.2,1);
+  transform-style:preserve-3d;
+}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;padding:18px;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+
+/* Global text and surface tokens */
+#appScroll .bg-canvas,
+#appScroll .bg-surface{background:var(--white)!important}
+#appScroll .bg-ink{background:var(--black)!important}
+#appScroll .text-ink,
+#appScroll .text-muted{color:var(--black)!important;opacity:1!important}
+#appScroll .text-pri{color:var(--red)!important}
+#appScroll .bg-pri{background:var(--red)!important}
+#appScroll .border-line{border-color:var(--black)!important}
+#appScroll .text-white,
+#appScroll .text-white\/90,
+#appScroll .text-white\/75{color:var(--white)!important;opacity:1!important}
+#appScroll h1,#appScroll h2,#appScroll h3,
+#appScroll p,#appScroll span,#appScroll li,
+#appScroll label{ text-shadow:none }
+#appScroll section:not(.hero-shell) h2{
+  color:var(--black)!important;letter-spacing:-.035em;
+}
+#appScroll section:not(.hero-shell) .bg-surface{
+  background:var(--white)!important;
+  border:1px solid var(--black-line)!important;
+  box-shadow:0 6px 18px var(--black-shadow)!important;
+}
+#appScroll .talk{
+  background:var(--white)!important;
+  border:1px solid var(--black-line)!important;
+  box-shadow:0 4px 12px var(--black-shadow)!important;
+}
+#appScroll .talk .text-pri,
+#appScroll #talks .font-head.text-pri,
+#appScroll #talks .text-pri{color:var(--red)!important}
+#appScroll #faq>div{
+  background:var(--white)!important;
+  border:1px solid var(--black)!important;border-radius:16px!important;
+}
+#appScroll #faq button span:first-child{
+  color:var(--white)!important;background:var(--red)!important;
+}
+#appScroll #faq .acc p{color:var(--black)!important;opacity:1!important}
+#appScroll .sheet{
+  background:var(--white)!important;
+  border-top:1px solid var(--black)!important;
+}
+#appScroll .sheet h3{color:var(--black)!important}
+#appScroll #ov{background:rgba(17,17,17,.65)!important}
+#appScroll button.bg-pri{
+  color:var(--white)!important;background:var(--red)!important;
+}
+#appScroll .border-l-2{border-color:var(--black)!important}
+#appScroll .rounded-full.bg-pri{background:var(--red)!important}
+
+/* Header */
+#appScroll>header{
+  background:var(--white)!important;
+  border-bottom:1px solid var(--black)!important;
+  box-shadow:none!important;
+}
+#userGreeting{color:var(--black)!important;font-weight:700}
+#userAvatar{
+  background:var(--black)!important;
+  border:1px solid var(--black)!important;
+}
+
+/* Personal hero: no duplicated portrait, no bank branding */
+.hero-shell{
+  min-height:0!important;isolation:isolate;position:relative;
+  color:var(--black)!important;background:var(--white)!important;
+  border-bottom:1px solid var(--black)!important;overflow:hidden;
+}
+.hero-content{
+  min-height:0!important;position:relative;
+  padding:30px 20px 22px!important;background:var(--white)!important;
+}
+.hero-copy{position:relative;z-index:2;max-width:100%!important}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 12px;border:1px solid var(--black)!important;
+  border-radius:999px;color:var(--black)!important;
+  background:var(--white)!important;
+  font-size:11px;font-weight:800;letter-spacing:.055em;
+  box-shadow:none!important;
+}
+.hero-kicker-dot{width:7px;height:7px;border-radius:50%;background:var(--red)!important}
+.hero-copy h1{
+  margin:18px 0 0;color:var(--black)!important;
+  font-size:clamp(37px,9vw,52px);line-height:1;
+  letter-spacing:-.06em;
+}
+.hero-role{
+  margin:12px 0 0;color:var(--black)!important;
+  font-size:18px;line-height:1.22;font-weight:800;
+}
+.hero-rule{width:58px;height:5px;background:var(--red)!important;margin:17px 0 14px}
+.hero-description{
+  max-width:100%;margin:0;color:var(--black)!important;
+  font-size:14px;line-height:1.55;
+}
+.hero-red-shape{
+  position:absolute;z-index:0;right:0;top:0;
+  width:27%;height:150px;background:var(--red)!important;
+  clip-path:polygon(48% 0,100% 0,100% 100%,0 48%);
+}
+.hero-red-edge{
+  position:absolute;z-index:0;right:0;top:0;
+  width:31%;height:176px;
+  border-top:6px solid var(--black)!important;
+  border-right:6px solid var(--black)!important;
+  clip-path:polygon(48% 0,100% 0,100% 100%,0 48%);
+}
+.hero-portrait{display:none!important}
+.hero-actions{position:relative;z-index:3;display:grid;grid-template-columns:1fr;gap:10px;margin-top:22px}
+.hero-actions button{
+  min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;
+  border-radius:13px;font-size:15px;font-weight:800;padding:13px 16px;
+}
+.hero-primary{
+  color:var(--white)!important;background:var(--red)!important;
+  border:1px solid var(--red)!important;
+  box-shadow:0 7px 16px var(--red-shadow)!important;
+}
+.hero-primary span{color:var(--white)!important;opacity:1!important}
+.hero-primary svg{width:18px;height:18px}
+.hero-secondary{
+  color:var(--black)!important;background:var(--white)!important;
+  border:1.5px solid var(--black)!important;box-shadow:none!important;
+}
+.hero-secondary svg{width:18px;height:18px;color:var(--red)!important}
+.hero-footnote{
+  position:relative;z-index:3;margin-top:12px;
+  color:var(--black)!important;font-size:11px;font-weight:600;text-align:center;
+}
+
+/* Statistics, timeline, event rows */
+#appScroll .cnt{color:var(--red)!important}
+#appScroll .rv>div{
+  position:relative;overflow:hidden;
+  border-radius:18px!important;padding:19px!important;
+  background:var(--white)!important;
+  border:1px solid var(--black)!important;
+}
+#appScroll .rv>div:after{
+  content:"";position:absolute;right:-22px;top:-22px;
+  width:70px;height:70px;border-radius:50%;
+  border:1px solid var(--red)!important;
+  box-shadow:0 0 0 9px rgba(17,17,17,.04);
+}
+#appScroll .talk .font-head{color:var(--red)!important}
+#appScroll .talk .text-muted,
+#appScroll .talk div{color:var(--black)!important}
+#appScroll .talk .font-head{color:var(--red)!important}
+#appScroll #talksMore{
+  background:var(--white)!important;color:var(--black)!important;
+  border:1px solid var(--black)!important;
+}
+
+/* Topic card fronts: white, red number, black icon and text */
+#topicTrack{gap:12px!important;padding:0 18px 5px!important}
+#topicTrack .flip{height:365px!important}
+#topicTrack .face{border-radius:17px!important;padding:18px!important}
+#topicTrack .face.front{
+  background:var(--white)!important;
+  border:1px solid var(--black)!important;
+  box-shadow:0 7px 18px var(--black-shadow)!important;
+}
+#topicTrack .face.front:before{
+  content:"";position:absolute;top:0;left:0;right:0;
+  width:100%;height:6px;background:var(--red)!important;
+  border-radius:17px 17px 0 0;
+}
+#topicTrack .face.front:after{
+  content:"";position:absolute;right:15px;top:104px;
+  width:108px;height:108px;border:1px solid var(--black)!important;
+  border-radius:50%;box-shadow:0 0 0 9px rgba(17,17,17,.035);
+  pointer-events:none;
+}
+#topicTrack .front-poster-top{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:8px;position:relative;z-index:2;
+}
+#topicTrack .face.front>.front-poster-top>.font-head.text-6xl{
+  color:var(--red)!important;font-size:55px!important;
+  line-height:.93!important;letter-spacing:-.065em!important;
+}
+#topicTrack .front-poster-kicker{
+  max-width:46%;margin-top:5px;color:var(--black)!important;
+  font-size:9px;line-height:1.25;font-weight:800;
+  letter-spacing:.075em;text-align:right;
+}
+#topicTrack .front-poster-icon{
+  position:absolute;right:17px;top:103px;width:76px;height:76px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--black)!important;background:var(--white)!important;
+  border:1px solid var(--black)!important;border-radius:50%;
+  box-shadow:0 0 0 7px rgba(17,17,17,.035);z-index:1;
+}
+#topicTrack .front-poster-icon svg{
+  width:36px!important;height:36px!important;
+  stroke-width:1.7!important;color:var(--black)!important;
+}
+#topicTrack .face.front .mt-auto{
+  position:relative;z-index:3;padding-top:12px;margin-top:auto!important;
+}
+#topicTrack .face.front .mt-auto:before{
+  content:"";display:block;width:38px;height:4px;
+  margin-bottom:11px;background:var(--red)!important;
+}
+#topicTrack .face.front .mt-auto>.font-head{
+  color:var(--black)!important;font-size:20px!important;
+  line-height:1.16!important;
+}
+#topicTrack .face.front .mt-auto p{
+  color:var(--black)!important;font-size:13px!important;line-height:1.42!important;
+}
+#topicTrack .face.front .mt-auto>div:last-child{
+  border-top:1px solid var(--black)!important;
+  padding-top:9px;margin-top:11px!important;
+  color:var(--black)!important;font-size:11px!important;
+}
+#topicTrack .face.front .mt-auto>div:last-child svg{color:var(--red)!important}
+
+/* Topic card backs: pure black, red line and accents, white text */
+#topicTrack .face.back{
+  isolation:isolate;background:var(--black)!important;
+  color:var(--white)!important;border:1px solid var(--black)!important;
+  box-shadow:0 10px 24px var(--black-shadow)!important;
+}
+#topicTrack .face.back:before{
+  content:"";position:absolute;left:0;top:0;width:100%;height:6px;
+  background:var(--red)!important;
+}
+#topicTrack .face.back:after{
+  content:"";position:absolute;right:-38px;bottom:34px;
+  width:130px;height:130px;border:1px solid var(--red)!important;
+  border-radius:50%;box-shadow:0 0 0 12px rgba(215,25,32,.12),0 0 0 25px rgba(215,25,32,.06);
+  z-index:-1;pointer-events:none;
+}
+#topicTrack .face.back>div:first-child{
+  color:var(--white)!important;font-size:11px!important;
+  letter-spacing:.13em!important;font-weight:800!important;
+}
+#topicTrack .face.back ul,
+#topicTrack .face.back ul li,
+#topicTrack .face.back ul li span{color:var(--white)!important}
+#topicTrack .face.back ul li span:first-child{color:var(--white)!important;opacity:1!important}
+#topicTrack .face.back>div:nth-child(3){
+  display:inline-flex;align-self:flex-start;
+  margin:15px 0 6px!important;padding:5px 10px!important;
+  color:var(--white)!important;background:var(--red)!important;
+  border-left:3px solid var(--white)!important;border-radius:2px!important;
+  font-size:11px!important;letter-spacing:.11em!important;font-weight:800!important;
+}
+#topicTrack .face.back>div:nth-child(4){
+  color:var(--white)!important;font-weight:800!important;
+  font-size:15px!important;line-height:1.35!important;
+}
+#topicTrack .face.back button{
+  position:relative;z-index:2;color:var(--black)!important;
+  background:var(--white)!important;border:1px solid var(--white)!important;
+  border-radius:12px!important;font-weight:800!important;box-shadow:none!important;
+}
+#topicTrack .face.back button:after{
+  content:"";display:inline-block;width:7px;height:7px;margin-left:9px;
+  border-top:2px solid var(--red);border-right:2px solid var(--red);
+  transform:rotate(45deg);vertical-align:1px;
+}
+
+/* Quiz controls, progress rings, dots and feedback buttons */
+#appScroll #quizBox{
+  background:var(--white)!important;border:1px solid var(--black)!important;
+  box-shadow:0 6px 18px var(--black-shadow)!important;
+}
+#appScroll .qopt{
+  color:var(--black)!important;background:var(--white)!important;
+  border:1px solid var(--black)!important;
+}
+#appScroll .qopt.bg-pri,
+#appScroll .qopt.text-white{
+  color:var(--white)!important;background:var(--red)!important;
+  border-color:var(--red)!important;
+}
+#appScroll #ring{stroke:var(--red)!important}
+#topicPrev{
+  color:var(--black)!important;background:var(--white)!important;
+  border:1px solid var(--black)!important;
+}
+#topicNext{background:var(--red)!important;color:var(--white)!important}
+#topicDots button{background:var(--black)!important}
+#topicDots button[style*="width: 24px"]{background:var(--red)!important}
+#appScroll .sheet button{background:var(--white)!important;color:var(--black)!important}
+#appScroll .sheet button.bg-pri{background:var(--red)!important;color:var(--white)!important}
+
+@media(min-width:600px){
+  .hero-content{padding:38px 34px 25px!important}
+  .hero-copy{max-width:100%!important}
+  .hero-description{max-width:600px!important;font-size:16px!important}
+  .hero-red-shape{height:190px!important;width:25%!important}
+  #topicTrack .flip{flex-basis:48%!important;min-width:48%!important}
+}
+@media(max-width:390px){
+  .hero-content{padding:25px 17px 18px!important}
+  .hero-copy h1{font-size:37px!important}
+  .hero-role{font-size:16px!important}
+  .hero-description{font-size:13px!important}
+  .hero-red-shape{height:128px!important;width:25%!important}
+  .hero-red-edge{height:148px!important;width:29%!important}
+  #topicTrack .flip{height:350px!important}
+  #topicTrack .face{padding:16px!important}
+  #topicTrack .face.front>.front-poster-top>.font-head.text-6xl{font-size:51px!important}
+  #topicTrack .front-poster-icon{width:68px;height:68px;top:98px;right:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* CARD FLIP FIX
+   Front and back are separate 3D faces. The back must start rotated 180deg;
+   otherwise both contents render at once and overlap in the carousel. */
+#topicTrack .flip{
+  perspective:1200px!important;
+  -webkit-perspective:1200px!important;
+  transform-style:preserve-3d!important;
+  -webkit-transform-style:preserve-3d!important;
+}
+#topicTrack .flip-in{
+  position:relative!important;
+  width:100%!important;
+  height:100%!important;
+  transform-style:preserve-3d!important;
+  -webkit-transform-style:preserve-3d!important;
+  transition:transform .65s cubic-bezier(.3,.7,.2,1)!important;
+  -webkit-transition:-webkit-transform .65s cubic-bezier(.3,.7,.2,1)!important;
+}
+#topicTrack .face,
+#topicTrack .face.front,
+#topicTrack .face.back{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  -webkit-backface-visibility:hidden!important;
+  backface-visibility:hidden!important;
+  transform-style:preserve-3d!important;
+}
+#topicTrack .face.front{
+  transform:rotateY(0deg)!important;
+  -webkit-transform:rotateY(0deg)!important;
+  z-index:2!important;
+}
+#topicTrack .face.back{
+  transform:rotateY(180deg)!important;
+  -webkit-transform:rotateY(180deg)!important;
+  z-index:1!important;
+}
+#topicTrack .flip.on .flip-in{
+  transform:rotateY(180deg)!important;
+  -webkit-transform:rotateY(180deg)!important;
+}
+#topicTrack .face.back button{
+  flex:0 0 auto!important;
+  margin-top:auto!important;
+}
+
+
+/* Interactive quiz feedback and result report */
+#quizBox .qopt{transition:background .16s ease,border-color .16s ease,transform .16s ease}
+#quizBox .qopt:focus-visible,
+#quizBox button:focus-visible{outline:2px solid #E5261B;outline-offset:2px}
+#quizBox .qopt.bg-pri{background:#E5261B!important;color:#FFFFFF!important;border-color:#E5261B!important}
+#quizBox .qopt.bg-pri span{color:#FFFFFF!important}
+#quizBox .qopt.bg-pri span:first-child{background:#FFFFFF!important;border-color:#FFFFFF!important}
+#quizBox .qopt:not(.bg-pri){background:#FFFFFF!important;color:#111111!important;border-color:#111111!important}
+#quizBox .qopt:not(.bg-pri) span{color:#111111!important}
+#quizBox [aria-live="polite"]{animation:quizReveal .22s ease-out}
+@keyframes quizReveal{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:none}}
+#quizBox .qopt{min-height:48px}
+
+
+#appScroll .user-avatar img#userAvatar{background:#fff!important;border:0!important}
+/* Clean Telegram user identity block */
+.user-avatar{
+  position:relative;flex:0 0 40px;width:40px;height:40px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;border-radius:50%;
+  background:#E5261B!important;
+  border:1px solid #111111!important;
+  color:#FFFFFF!important;
+  font-size:17px;font-weight:800;line-height:1;
+}
+.user-avatar #userAvatarInitial{display:block;color:#FFFFFF!important}
+.user-avatar img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;border-radius:50%;background:#FFFFFF;
+}
+#userGreeting{
+  display:block;color:#111111!important;
+  font-size:15px;font-weight:700;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+
+/* Contact form: preserve corporate palette and use the local viewport. */
+#sheet{z-index:60;background:#FFFFFF!important;color:#111111!important;max-height:85dvh;overscroll-behavior:contain}
+#sheet[hidden],#formNote[hidden],#contactNote[hidden]{display:none!important}
+#sheet .field{box-sizing:border-box}
+#sheet button.bg-pri{background:#E5261B;color:#FFFFFF}
+#sheet #formNote,#contactNote{color:#111111}
+
+/* Readable typography, without changing the corporate colour palette. */
+body{font-size:17px;line-height:1.45}
+#appScroll{overflow-anchor:none;touch-action:pan-y pinch-zoom}
+#appScroll .rv .text-5xl{font-size:clamp(31px,10vw,48px)}
+#appScroll>header #userGreeting{font-size:17px!important;line-height:1.25}
+.hero-description{font-size:17px!important;line-height:1.55}
+.hero-role{font-size:19px!important;line-height:1.3}
+.hero-kicker{font-size:12px!important;letter-spacing:.025em}
+.hero-actions button{font-size:17px!important;min-height:54px}
+.hero-footnote{font-size:13px!important;line-height:1.45}
+#topicTrack .flip{height:435px!important}
+#topicTrack .face{box-sizing:border-box}
+#topicTrack .front-poster-kicker{font-size:11px!important;line-height:1.3}
+#topicTrack .face.front .mt-auto>.font-head{font-size:23px!important;line-height:1.2!important}
+#topicTrack .face.front .mt-auto p{font-size:16px!important;line-height:1.45!important}
+#topicTrack .face.front .mt-auto>div:last-child{font-size:14px!important;line-height:1.4;gap:7px}
+#topicTrack .face.front .mt-auto>div:last-child svg{flex-shrink:0}
+#topicTrack .face.back>div:first-child{font-size:13px!important;line-height:1.3}
+#topicTrack .face.back ul{font-size:17px!important;line-height:1.4!important}
+#topicTrack .face.back>div:nth-child(3){font-size:12px!important}
+#topicTrack .face.back>div:nth-child(4){font-size:17px!important;line-height:1.4!important}
+#topicTrack .face.back button{font-size:16px!important;line-height:1.3;min-height:49px}
+/* Stable intrinsic height: hidden, inert sizing copies share a single grid cell. */
+#quizBox{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;overflow-anchor:none;min-height:0!important}
+#quizView,#quizSizer{grid-area:1/1;min-width:0;width:100%;align-self:start}
+#quizSizer{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;visibility:hidden;pointer-events:none;user-select:none}
+#quizSizer>.quiz-pane{grid-area:1/1;min-width:0}
+.quiz-pane{min-width:0;overflow-wrap:break-word}
+#quizView .quiz-pane{animation:quizFade .18s ease-out}
+@keyframes quizFade{from{opacity:.35}to{opacity:1}}
+.quiz-question-title{font-size:22px;line-height:1.26;min-height:2.55em;margin-bottom:6px}
+.quiz-options{display:grid;grid-auto-rows:1fr;gap:9px}
+#quizBox .qopt{font-size:17px;line-height:1.35;min-height:58px;white-space:normal}
+.quiz-back-space{min-height:36px;margin-top:13px}
+.quiz-back-space button{min-height:36px;margin:0}
+.quiz-result-title{font-size:22px;line-height:1.25}
+#quizBox .qopt .quiz-dot{flex-shrink:0}
+#quizView button{touch-action:manipulation}
+#quizView .qopt:active{transform:none}
+#quizView .quiz-ring{width:126px;height:126px}
+#quizSizer .quiz-ring{width:126px;height:126px}
+/* Simple bottom sheet, no extra large explanatory block. */
+#sheet{padding:18px 20px max(18px,env(safe-area-inset-bottom))!important;max-height:90vh;max-height:90dvh}
+#sheet .form-title{font-size:25px;line-height:1.2}
+#sheet .form-close{width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(17,17,17,.32);border-radius:12px;font-size:23px;line-height:1;background:#fff;flex:0 0 auto}
+#sheet .field{font-size:17px!important;line-height:1.4;min-height:52px;padding:13px 15px}
+#sheet textarea.field{min-height:94px;resize:vertical}
+#sheet button[type=submit]{font-size:18px;min-height:53px}
+#sheet .form-help{font-size:14px;line-height:1.4;margin:6px 0 0;text-align:center;color:#111}
+#contactNote:not([hidden]){position:fixed;z-index:65;bottom:14px;left:12px;right:12px;padding:12px 14px;border-radius:12px;border:1px solid #E5261B;background:#fff!important;box-shadow:0 4px 16px rgba(0,0,0,.13)}
+@media(max-width:390px){
+  .hero-description{font-size:16px!important}
+  .hero-role{font-size:18px!important}
+  #topicTrack .flip{height:450px!important}
+  #topicTrack .front-poster-icon{top:91px!important;right:13px!important;width:65px!important;height:65px!important}
+  #topicTrack .face.front::after{top:90px;width:94px;height:94px}
+  #quizBox{padding:17px!important}
+  #quizBox .qopt{padding-left:12px!important;padding-right:12px!important}
+}
+@media(max-width:345px){
+  #topicTrack .flip{height:475px!important}
+  #appScroll .rv>div{padding:14px!important}
+  #topicTrack .face.back ul{font-size:16px!important}
+  #topicTrack .face.front .mt-auto>.font-head{font-size:22px!important}
+  #topicTrack .face.back{padding:15px!important}
+  .quiz-question-title{min-height:3.8em}
+  #quizBox .qopt{min-height:66px}
+  #sheet{padding-left:15px!important;padding-right:15px!important}
+  #sheet .field{font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){#quizView .quiz-pane{animation:none!important}}
+
+
+/* Visitor header is ordinary page content, not a fixed overlay. */
+#appScroll>header#visitorHeader{position:static!important;top:auto!important;z-index:auto!important;backdrop-filter:none!important}
+#userAvatarInitial[hidden],#userAvatarPlaceholder[hidden],#userAvatar[hidden]{display:none!important}
+#userAvatarPlaceholder{display:flex;align-items:center;justify-content:center;color:#fff}
+#userAvatarPlaceholder svg{width:22px;height:22px;stroke:#fff;stroke-width:1.8}
+
+/* HR first-screen accents and fixed-height, lightweight text rotation. */
+#appScroll .hero-copy h1 .hero-surname{color:var(--red)!important;white-space:nowrap}
+.hero-focus{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;margin:0 0 15px;min-width:0;font-size:19px;line-height:1.35;font-weight:700;letter-spacing:-.025em;color:#B71C24!important}
+.hero-focus>span{grid-area:1/1;min-width:0;padding-right:9px;overflow-wrap:break-word;color:#B71C24!important}
+.hero-focus .focus-size{visibility:hidden;pointer-events:none;user-select:none}
+.hero-focus-text::after{content:"";display:inline-block;vertical-align:-.07em;height:1.05em;width:2px;margin-left:5px;background:currentColor;animation:focusCaret 1.05s step-end infinite}
+@keyframes focusCaret{0%,100%{opacity:1}50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.hero-focus-text::after{display:none;animation:none}}
+.hero-footnote>span{display:block}
+.hero-footnote>span:last-child{white-space:nowrap}
+.expert-position>span{display:block}
+.expert-position>span+span{margin-top:4px}
+.expert-project-name{white-space:nowrap}
+/* Warm red accents on the reverse: understated ascending bars symbolise growth. */
+#topicTrack .face.back{background:radial-gradient(ellipse at 100% 100%,#6D2028 0%,#35191D 26%,#1B191A 53%,#171717 100%)!important}
+#topicTrack .face.back:after{
+ right:18px;bottom:73px;width:135px;height:108px;
+ border:0!important;border-radius:0;box-shadow:none!important;opacity:.8;
+ background:
+   linear-gradient(180deg,rgba(229,54,66,.79),rgba(215,25,32,.16)),
+   linear-gradient(180deg,rgba(229,54,66,.75),rgba(215,25,32,.16)),
+   linear-gradient(180deg,rgba(229,54,66,.7),rgba(215,25,32,.16)),
+   linear-gradient(180deg,rgba(229,54,66,.65),rgba(215,25,32,.16));
+ background-size:19px 28px,19px 47px,19px 69px,19px 97px;
+ background-position:14px bottom,44px bottom,74px bottom,104px bottom;
+ background-repeat:no-repeat;
+ mask-image:linear-gradient(to top,transparent,#000 34%);
+ -webkit-mask-image:linear-gradient(to top,transparent,#000 34%);
+}
+@media(max-width:345px){.hero-focus{font-size:18px}}
+ 
+:root{--black:#293344;--black-line:#dce1e7;--black-shadow:rgba(36,46,65,.055)}
+#appScroll #visitorHeader{border-color:#e5e8ed!important}
+#appScroll #visitorHeader #userGreeting{color:#283244!important;white-space:normal;overflow-wrap:anywhere}
+#visitorHeader .text-muted{font-size:15px;color:#566177!important}
+#visitorHeader .user-avatar{border:0!important}
+.hero-red-edge,.hero-red-shape,.hero-focus-text:after{display:none}
+.hero-content{padding:22px 20px 24px!important;background:radial-gradient(ellipse at 100% 0%,#ffe7e5,transparent 42%),linear-gradient(155deg,#fff 44%,#f6f8fb)!important}
+.hero-shell{border-color:#e2e5eb!important}
+.hero-focus{font:800 clamp(21px,5.8vw,25px)/1.22 Manrope,sans-serif;letter-spacing:-.025em;margin:0 0 22px;padding:0 0 0 14px;border-left:4px solid #d71920;align-items:start}
+.hero-focus>span{padding:0;color:#a61e2a!important}
+.hero-focus-text:after{display:inline-block;width:2px;margin:0 -6px 0 3px}
+.hero-copy h1,#appScroll .expert-name{color:#b51e2c!important;letter-spacing:-.04em;margin:0}
+.hero-copy h1{font-size:clamp(37px,10.5vw,50px)}
+.hero-role{font-weight:600;margin:9px 0 15px;line-height:1.35!important}
+.hero-description{line-height:1.5!important}
+.hero-secondary{border-color:#c6ced9!important}
+.hero-footnote{color:#586477!important;font-size:14px!important}
+.expert-position{font-size:clamp(14px,4vw,17px)!important;letter-spacing:-.025em;line-height:1.38}
+#appScroll .expert-position{color:#404c61!important}
+.short-role{display:none}
+@media(max-width:410px){.expert-position{margin-inline:-6px}.expert-name{margin-left:-6px}}
+@media(max-width:355px){.full-role{display:none}.short-role{display:inline}}
+#appScroll section:not(.hero-shell) .bg-surface,#appScroll #faq>div,#appScroll #quizBox,#appScroll .rv>div{border-color:#dbe1e8!important;box-shadow:0 6px 20px #26334a0a!important}
+#appScroll h2{text-wrap:balance}
+#topicTrack{scroll-padding-inline:20px}
+#topicTrack .face.front{background:linear-gradient(155deg,#fff 30%,#fff6f4 85%)!important;border-color:#e3d7d7!important}
+#topicTrack .face.front:after{display:none}
+#topicTrack .front-poster-top>.font-head.text-6xl{font-size:42px!important}
+#topicTrack .front-poster-kicker{max-width:64%;letter-spacing:.04em;margin-top:9px}
+#topicTrack .face.front .front-poster-icon{position:relative;inset:auto!important;width:100%!important;height:auto!important;flex:1 1 0%;min-height:0;overflow:hidden;margin:12px 0 0;border:none!important;border-radius:16px;box-shadow:none;background:radial-gradient(#dca3a76b .9px,transparent 1.1px) 0 0/12px 12px,linear-gradient(135deg,#fff5f3,#ffdcd9)!important}
+#topicTrack .front-poster-icon:before,#topicTrack .front-poster-icon:after{content:"";position:absolute;inset:auto;border-radius:50%;width:132px;height:132px;border:1px solid #bb1e3429;box-shadow:0 0 0 16px #ffffff47,0 0 0 32px #b61d2e0a}
+#topicTrack .front-poster-icon:after{width:88px;height:88px;background:white;border:0;box-shadow:0 6px 16px #9225321c}
+#topicTrack .face.front .front-poster-icon svg{position:relative;z-index:2;color:#c91e2f!important;stroke-width:1.65!important;width:46px!important;height:46px!important;max-height:75%}
+#topicTrack .face.front .mt-auto:before{display:none}
+#topicTrack .face.front .mt-auto{padding-top:16px}
+#topicTrack .face.front .mt-auto>div:last-child{border-color:#e5d5d6!important;color:#7d2432!important}
+#topicTrack .face.back ul li span:first-child{color:var(--red)!important}
+@media(prefers-reduced-motion:reduce){.hero-focus-text:after{display:none}}
+ 
+:root{--black:#111;--red:#e5261b;--black-line:#dedede;--black-shadow:transparent;--red-shadow:transparent}
+#appScroll{max-width:660px;margin:auto;line-height:1.5}
+#appScroll #visitorHeader{border-color:#e6e6e6!important}
+#appScroll #visitorHeader #userGreeting{color:#111!important}
+#appScroll #visitorHeader .text-muted{color:#555!important}
+#visitorHeader .user-avatar{background:#111!important;width:36px;height:36px}
+.hero-content{background:#fff!important;padding-top:23px!important}
+.hero-focus{border-color:var(--red);margin-bottom:24px;font-size:clamp(20px,5.5vw,24px)}
+.hero-focus>span{color:#292929!important}
+.hero-focus-text:after{background:var(--red)}
+.profile{display:grid;grid-template-columns:minmax(0,1fr) 40%;gap:10px;align-items:center;margin-bottom:20px}
+#portrait{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:#f6f6f6}
+#appScroll .hero-copy h1{font-size:clamp(36px,10.8vw,58px);color:#101010!important;letter-spacing:-.045em;line-height:1.02}
+.hero-role{font-size:clamp(15px,4.3vw,20px)!important;line-height:1.25!important;margin:12px 0 0}
+.hero-actions button,#appScroll button.bg-pri{border-radius:10px;box-shadow:none!important}
+.hero-secondary{border-color:#222!important}
+#appScroll .hero-secondary svg{color:#111!important}
+.eyebrow,#appScroll section>div.text-pri,#appScroll section>.px-5>div.text-pri{display:flex;gap:9px;align-items:center;color:#474747!important;font-size:12px;font-weight:700;line-height:1.4;letter-spacing:.075em;text-transform:uppercase;margin-bottom:9px}
+.eyebrow:before,#appScroll section>div.text-pri:before,#appScroll section>.px-5>div.text-pri:before{content:"";width:18px;height:3px;background:var(--red);flex:none}
+.facts{display:grid;grid-template-columns:1fr 1fr;margin:20px 0;padding:18px 0;border-block:1px solid #ddd;font-size:15px;line-height:1.35}
+.facts>div+div{border-left:1px solid #ddd;padding-left:20px}
+.facts b{display:block;font:800 36px/1.2 Manrope,sans-serif;margin-bottom:4px}
+.resource{display:flex;align-items:center;gap:14px;padding:18px 0;border-bottom:1px solid #ddd;color:#111}
+.resource span{flex:1}.resource svg{flex:none;color:var(--red)}.resource svg:last-child{width:18px;color:#111}
+.resource small{display:block;font-size:15px;color:#555;margin-top:4px}
+#topicTrack .face.front{background:white!important;border-color:#d4d4d4!important;box-shadow:none!important}
+#topicTrack .face.front .front-poster-icon{background:repeating-linear-gradient(135deg,#f7f7f7 0 8px,#eee 8px 9px)!important;border-radius:8px}
+#topicTrack .front-poster-icon:before{border:1px solid #ccc;box-shadow:0 0 0 14px #ffffff60}
+#topicTrack .front-poster-icon:after{background:#111;box-shadow:none}
+#topicTrack .face.front .front-poster-icon svg{color:white!important}
+#topicTrack .face.front .mt-auto>div:last-child{color:#333!important;border-color:#ddd!important}
+#topicTrack .face.back{background:#151515!important}
+#topicTrack .face.back>div:nth-child(3){background:none!important;padding:0!important;border:none!important;color:#fff!important}
+#topicTrack .face.back:after{opacity:.45}
+#appScroll #faq button span:first-child{display:none}
+#appScroll #faq button span:last-child{border:0!important}
+#appScroll #faq .chev{color:var(--red);width:22px;height:22px}
+#appScroll #faq>div,#appScroll #quizBox{border-radius:12px!important;box-shadow:none!important;border-color:#ddd!important}
+#appScroll #quizBox .qopt{border-color:#ccc!important}
+#quizView .eyebrow{justify-content:center;margin:20px 0}
+@media(max-width:350px){.profile{grid-template-columns:1fr 38%}.hero-role{font-size:15px!important}}
+.credentials{margin-top:8px;font-size:clamp(14px,4.05vw,18px);font-weight:600;letter-spacing:-.025em;line-height:1.55}
+:root{--red:#d71920}
+#appScroll .eyebrow,#appScroll section>div.text-pri,#appScroll section>.px-5>div.text-pri{color:var(--red)!important;font-size:13px}
+#appScroll .eyebrow:before{display:none}
+.profile{display:block;margin-bottom:14px}
+#appScroll .hero-copy h1{font-size:clamp(35px,10vw,48px)}
+.hero-role{font-weight:650;font-size:18px!important;max-width:26ch;text-wrap:balance}
+#expertPhoto{width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;object-position:top;display:block;border-radius:18px;margin:14px 0 18px}
+.credentials{color:#252525}
+.facts{border:none;gap:12px;padding:0}
+.panel,.tile,.showlink,.facts>div{border:1px solid #d6d6d6;border-radius:18px;background:white;box-shadow:0 6px 15px #1212120c}
+.facts>div,.facts>div+div{padding:16px 13px;position:relative;overflow:hidden;border:1px solid #d6d6d6;line-height:1.35;font-size:clamp(14px,4vw,17px);overflow-wrap:break-word}
+.facts>div:after{content:"";position:absolute;width:55px;height:55px;border:1px solid var(--red);border-radius:100%;top:-28px;right:-28px;box-shadow:0 0 0 7px #1111}
+.facts b{color:var(--red);font-size:clamp(34px,10.8vw,48px);font-variant-numeric:tabular-nums;letter-spacing:-.045em;margin-bottom:10px}
+.panel,.tile,.showlink,#faq{margin-top:16px}
+.info>div{display:flex;gap:14px;padding:19px}
+.info>div+div{border-top:1px solid #bbb}
+.info svg,.history svg,.agenda svg:first-child{flex:none;color:var(--red)}
+.info p{margin-top:4px;font-size:16px;line-height:1.5}
+.history{padding:8px 17px}
+.history details{position:relative;margin-left:5px;padding-left:20px}
+.history details:before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:#333}
+.history details:first-child:before{top:26px}.history details:last-child:before{bottom:auto;height:26px}
+.history summary:before{content:"";position:absolute;top:21px;left:-5px;width:11px;height:11px;border-radius:50%;background:var(--red)}
+.history summary{display:flex;cursor:pointer;list-style:none;align-items:center;gap:8px;justify-content:space-between;font-weight:600;padding:13px 0;line-height:1.4}
+.history summary::-webkit-details-marker{display:none}
+.history b,.showlink b{display:block;color:var(--red);font-size:16px;margin-bottom:4px}
+.history details>div{font-size:16px;padding:0 0 12px}
+.history a{display:block;text-decoration:underline;text-underline-offset:3px;margin-top:8px;font-weight:600}
+.history details[open] svg{transform:rotate(180deg)}
+.showlink,.tile,.agenda{display:flex;align-items:center;gap:13px;padding:16px;line-height:1.38}
+.showlink{align-items:start;display:grid;grid-template-columns:1fr 18px;gap:2px 8px}
+.showlink span{grid-column:1/-1;grid-row:2}
+.showlink>svg,.tile>svg,.agenda svg:last-child{width:18px;height:20px;flex:none}
+.showlink small,.tile small{display:block;font-size:16px;margin-top:4px;color:#333}
+.agenda{border:1px solid #252525;border-radius:14px;margin-top:16px;justify-content:space-between;font-size:16px;font-weight:600;gap:6px}
+.tile>span:nth-child(2){flex:1;min-width:0}
+.square{display:grid;place-items:center;width:46px;height:46px;flex:none;color:white;background:var(--red);border-radius:12px}
+.dark .square{background:#111}
+.social .square{background:white;color:var(--red);border:1.5px solid currentColor}
+.tile:active,.showlink:active{border-color:var(--red)}
+#appScroll #faq>div{border:1px solid #222!important;border-radius:16px!important;box-shadow:0 6px 14px #0000000d!important}
+#appScroll #faq button span:first-child{display:flex!important;background:var(--red)!important}
+#appScroll #faq button span:last-child{border:1px solid #222!important}
+#appScroll #faq .chev{color:#111;width:17px;height:17px}
+#faq .acc p{padding-left:18px}
+#appScroll #openLeadForm{border-radius:16px;box-shadow:0 7px 15px #d7192024!important}
+#topicTrack .face.front .front-poster-icon{background:radial-gradient(#ccc 1px,transparent 1px) 0 0/14px 14px,#fafafa!important;border:1px solid #eee!important;border-radius:14px}
+#topicTrack .front-poster-icon:before{width:122px;height:122px;border:1px solid #ccc;box-shadow:none;background:conic-gradient(var(--red) 0 22%,transparent 22% 51%,#161616 51% 66%,transparent 66%);mask:radial-gradient(closest-side,transparent 91%,black 92%);-webkit-mask:radial-gradient(closest-side,transparent 91%,black 92%)}
+#topicTrack .flip:nth-child(even) .front-poster-icon:before{transform:rotate(95deg)}
+#topicTrack .front-poster-icon:after{width:92px;height:92px;background:#fff;border:1px solid #ddd;box-shadow:0 4px 14px #1111}
+#topicTrack .face.front .front-poster-icon svg{color:#191919!important;stroke-width:1.65!important}
+#topicTrack .face.front .front-poster-icon svg>*:last-child{stroke:var(--red)}
+@media(min-width:385px){.showlink{grid-template-columns:105px 1fr 16px;gap:9px}.showlink span{grid-column:2;grid-row:1}.showlink b{overflow-wrap:normal;font-size:15px}}
+@media(max-width:350px){.facts>div,.facts>div+div{padding-inline:9px}.tile{padding:14px;gap:10px}.agenda{font-size:15px;padding:14px 10px}}
+
+#visitorHeader{padding:16px 20px;border-bottom:1px solid #ddd}
+#appScroll #visitorHeader #userGreeting{font:600 18px/1.3 Inter, sans-serif!important}
+.hero-content{padding-top:20px!important}
+.hero-copy .hero-kicker{margin-bottom:20px;line-height:1.4;letter-spacing:.035em}
+#appScroll .profile h1,#appScroll .hero-copy h1{color:#ce161e!important;letter-spacing:-.045em}
+#appScroll .hero-role{max-width:100%;text-wrap:balance}
+.hero-focus{margin-bottom:20px}
+.history details>div{padding-right:6px}
+.history summary b{font-size:15px}
+.history summary{padding:16px 0}
+.history details:before{top:0}
+.history summary:before{top:21px}
+.event-info{padding:17px 18px;margin-top:14px;border:1px solid #d6d6d6;border-radius:16px;box-shadow:0 5px 12px #1111;line-height:1.4}
+.event-info b{color:#cf171e;display:block;font-size:16px;margin-bottom:7px}
+.event-info small{display:block;margin-top:5px;font-size:15px;color:#444}
+@media(min-width:415px){.event-info{display:grid;grid-template-columns:112px 1fr;gap:10px}}
+#appScroll .social .square{background:#d71920;color:white;border:none}
+.ig-glyph{position:relative;width:28px;height:28px;border:2.6px solid currentColor;border-radius:8px;display:grid;place-items:center}
+.ig-glyph:before{content:"";width:14px;height:14px;border:2.4px solid currentColor;border-radius:50%}
+.ig-glyph:after{content:"";position:absolute;width:3.5px;height:3.5px;border-radius:50%;background:currentColor;top:3px;right:3px}
+.calendar .square{background:#fff;color:#111;border:1px solid #222}
+#topicTrack .flip{height:495px!important}
+#topicTrack .flip .face.back{padding:26px 20px 20px!important;background:#151515!important}
+#topicTrack .flip .face.back>div:first-child{margin:0 0 14px!important;color:white!important;letter-spacing:.1em!important}
+#topicTrack .face.back ul li+li{margin-top:12px!important}
+#topicTrack .flip .face.back>div:nth-child(3){align-self:flex-start;background:#d71920!important;border-left:3px solid white!important;border-radius:3px!important;padding:6px 11px!important;margin:22px 0 10px!important;letter-spacing:.085em!important}
+#topicTrack .flip .face.back>div:nth-child(4){font-weight:600!important;line-height:1.45!important;padding-bottom:18px}
+#topicTrack .flip .face.back:after{height:var(--room,0px);bottom:76px;opacity:.62;background-size:17px 25%,17px 48%,17px 72%,17px 100%}
+#topicTrack .flip .face.back button{padding:11px 6px}
+#faq .chev{transition:transform .2s}
+#faq button[aria-expanded=true] .chev{color:var(--red)!important}
+@media(max-width:360px){#topicTrack .flip{height:530px!important}#topicTrack .flip .face.back{padding:24px 15px 16px!important}#topicTrack .flip .face.back ul{font-size:16px!important}#topicTrack .flip .face.back>div:nth-child(4){font-size:16px!important}}
+
+#visitorHeader{display:flex;align-items:center;gap:12px;padding:12px 20px}
+#visitorHeader .user-avatar{flex:0 0 38px;width:38px;height:38px;background:var(--red)!important}
+#visitorHeader #userGreeting{min-width:0}
+.hero-copy .hero-kicker{background:#fff!important}
+.hero-content{isolation:isolate}
+.hero-content:before{content:"";position:absolute;right:-32px;top:-43px;width:145px;height:130px;transform:skew(-26deg);background:repeating-linear-gradient(90deg,#ededed 0 1px,transparent 1px 11px);mask-image:linear-gradient(180deg,#000 35%,transparent);-webkit-mask-image:linear-gradient(180deg,#000 35%,transparent);pointer-events:none}
+@media(max-width:365px){.hero-content:before{width:105px}}
+.shows .event-info{display:block;padding:0}
+.event-info summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px;list-style:none;cursor:pointer}
+.event-info summary::-webkit-details-marker{display:none}
+.event-info summary svg{flex:none;color:var(--red);width:21px;transition:transform .2s}
+.event-info[open] summary svg{transform:rotate(180deg)}
+.event-info summary small{font-size:14px;color:#bc1520;font-weight:600;margin-top:7px}
+.event-info p{border-top:1px solid #ddd;margin:0 17px;padding:14px 0 17px;line-height:1.5;font-size:16px}
+#toggleTalks{width:100%;margin-top:16px;border:1px solid #222;border-radius:14px;font-weight:600;padding:14px 10px}
+#quizBox .quiz-question-title{min-height:var(--titleH,0px);margin-bottom:9px}
+#quizBox .quiz-options .qopt{min-height:var(--answerH,58px);padding-block:12px}
+#quizView .quiz-pane{animation:quizFade .28s ease-out}
+#quizBox .quiz-ring{position:relative;margin:0 auto;width:126px;height:126px;display:grid;place-items:center}
+.quiz-ring svg{position:absolute;inset:0;height:100%;width:100%}
+.quiz-ring b{font:800 32px/1 Manrope,sans-serif;letter-spacing:-.04em}
+#quizView .arc{animation:fillRing .85s ease-out}
+@keyframes fillRing{from{stroke-dashoffset:100}}
+#quizBox .level{font-size:17px;font-weight:700;line-height:1.35;margin-top:12px}
+#quizBox .explain{font-size:14px;color:#555;margin-top:4px}
+#quizBox .start-at{margin:18px 0 3px;font-size:15px;color:#444}
+#quizBox .quiz-pane>button[data-sergey-contact],#quizSizer .quiz-pane>button.bg-pri{padding:13px 8px;font-size:17px;line-height:1.35}
+#quizBox .quiz-back-space{margin-top:10px}
+@media(prefers-reduced-motion:reduce){#quizView .arc,#quizView .quiz-pane{animation:none!important}}
+</style>
+<style>
+#appScroll .hero-copy h1 span{color:#141414!important}
+#appScroll #aboutMe h2{font-size:clamp(32px,9.5vw,42px);letter-spacing:-.045em;line-height:1.14}
+#appScroll #aboutMe .credentials{color:#c91820!important;font-weight:700;line-height:1.55;font-size:clamp(14px,4.1vw,18px);text-wrap:balance}
+#aboutMe .facts{margin:22px 0 0}
+#appScroll #faq .acc a{color:#c91820!important;display:block;margin-top:10px;text-decoration:underline;text-underline-offset:4px;font-weight:650}
+</style><style>
+#appScroll{--read:clamp(18px,5vw,19px);--compact:clamp(17px,4.8vw,18px)}
+#appScroll .hero-description,#appScroll #aboutMe p,#appScroll .info p,#appScroll .history details>div,#appScroll .event-info p,#appScroll #faq .acc p,#appScroll #quiz>p,#appScroll #topics p{font-size:var(--read)!important;line-height:1.53!important;text-wrap:pretty}
+#appScroll .hero-copy h1,#appScroll h2,#appScroll .font-extrabold,#appScroll .quiz-question-title{font-weight:700!important}
+#appScroll .credentials,#appScroll #aboutMe .credentials,#appScroll .history b,#appScroll .info strong,#appScroll .tile strong,#appScroll summary strong,#appScroll .flip .face.back button,#appScroll .hero-primary,#appScroll .hero-secondary,#appScroll #faq button span.flex-1{font-weight:600!important}
+#appScroll .history b,#appScroll .event-info small{font-size:15.5px}
+#appScroll .tile small{font-size:16px;line-height:1.45}
+#appScroll .history summary,#appScroll .info strong,#appScroll .tile strong,#appScroll .event-info strong,#appScroll #faq button{font-size:17px;line-height:1.38}
+#appScroll .history details>div{color:#343434}
+#appScroll #faq>div{border-color:#a3a3a3!important;box-shadow:0 4px 14px #11111108!important}
+#appScroll #faq button{padding:18px 15px;gap:11px}
+#appScroll #faq .acc p{padding:0 18px 18px}
+#appScroll #faq button span:last-child{border-color:#999!important}
+#appScroll .history details:before{background:#d51b23;width:1.5px}
+.history summary svg{transition:transform .25s}
+@media(prefers-reduced-motion:no-preference){
+.history.run details:before{transform-origin:top;animation:trace .34s ease-in-out var(--t) both}
+.history.run details summary{animation:appear .4s ease-out var(--t) both}
+.history details[open]>div{animation:appear .28s ease-out}
+@keyframes trace{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes appear{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+}
+#appScroll .history summary:before{box-shadow:0 0 0 3px white}
+#appScroll #topicTrack .flip .face.back>div:nth-child(3),#appScroll #topicTrack .flip .face.back>div:first-child{font-weight:600!important;letter-spacing:.07em!important;font-size:14px!important}
+#appScroll #topicTrack .flip .face.back>div:nth-child(4){font-weight:500!important}
+#appScroll #topicTrack .flip .face.back ul{font-size:17px!important}
+#appScroll #topicTrack .flip .front p{font-size:17px!important}
+#appScroll .facts>div{font-size:clamp(15px,4.2vw,17px)}
+@media(max-width:360px){#appScroll #faq button{gap:8px;padding-inline:11px}#appScroll #topicTrack .flip{height:550px!important}}
+</style><style>
+#appScroll .hero-shell .hero-copy h1{font-weight:800!important}
+#appScroll #aboutMe{padding-top:26px}
+</style><style>
+#appScroll .quick-contact{margin:-16px 0 36px}
+#appScroll .quick-contact .hero-actions{margin-top:0}
+#appScroll .history details{position:relative;padding-left:22px}
+#appScroll .history summary::before{content:none!important;display:none!important}
+#appScroll .history details::after{content:"";position:absolute;top:27px;left:.75px;transform:translate(-50%,-50%);width:11px;height:11px;background:#cf171e;border-radius:50%;box-shadow:0 0 0 2px white;pointer-events:none}
+#appScroll .history details:first-child:before{top:27px}
+#appScroll .history details:last-child:before{height:27px}
+#appScroll .history summary b,#appScroll #aboutMe .credentials{font-family:Manrope,Arial,sans-serif;font-weight:800!important;color:#c9171f!important}
+#appScroll .history summary b{font-size:clamp(16px,4.25vw,17px);line-height:1.4;letter-spacing:-.02em;margin-bottom:5px}
+#appScroll .history summary svg{width:20px;flex:none}
+#appScroll #aboutMe .credentials{font-size:clamp(15px,4.12vw,18px);letter-spacing:-.025em}
+@media(prefers-reduced-motion:no-preference){
+#appScroll .history.run details::after{animation:dotIn .22s ease-out var(--t) both}
+@keyframes dotIn{from{opacity:0}to{opacity:1}}
+}
+</style><style>
+#appScroll .info>div+div{border-top:1px solid #303034}
+#appScroll .info>div{padding:20px 18px;gap:14px}
+#appScroll .info strong,#appScroll .shows .eventTopic strong{font:700 17px/1.36 Manrope,Arial,sans-serif!important;letter-spacing:-.016em}
+#appScroll .info p{margin-top:6px}
+#appScroll .showTitle{position:relative;isolation:isolate;overflow:hidden;background:#101012;border-radius:16px;padding:22px 20px 24px;margin-bottom:18px}
+#appScroll .showTitle .eyebrow{color:#fff!important;letter-spacing:.095em;font-weight:600;margin:0 0 11px}
+#appScroll .showTitle .eyebrow:before{content:none!important}
+#appScroll .shows .showTitle h2{color:#fff!important;-webkit-text-fill-color:white!important;font-weight:800!important;font-size:clamp(26px,7.7vw,32px);line-height:1.13;letter-spacing:-.032em}
+#appScroll .showTitle .facets{position:absolute;inset:0 0 0 auto;width:44%;height:100%;z-index:-1;pointer-events:none}
+#appScroll .hero-copy .profile{margin-bottom:18px}
+#appScroll .hero-copy .profile h1{line-height:1.06}
+#appScroll .shows .event-info summary{display:flex;padding:18px 17px;gap:12px;align-items:center}
+#appScroll .shows .eventTopic small{font:700 clamp(15px,4vw,16px)/1.4 Manrope,Arial,sans-serif;color:#c9161f!important;margin-top:8px}
+#appScroll .shows .event-info summary svg{width:19px;stroke-width:2.3}
+#appScroll .shows .event-info[open]{border-color:#999}
+#appScroll .shows .event-info p{border-color:#444}
+#appScroll .eventTopic strong{font-size:18px!important;color:#111!important}
+#appScroll .hero-description,#appScroll #aboutMe p,#appScroll .info p,#appScroll .event-info p,#appScroll #faq .acc p{color:#161616!important}
+@media(max-width:365px){#appScroll .info>div{padding:17px 14px;gap:10px}}
+</style><style>
+#appScroll .hero-copy .hero-focus{font:700 clamp(23px,calc(10vw - 9px),29px)/1.25 Manrope,sans-serif!important;letter-spacing:-.035em;color:#111!important}
+#appScroll .hero-copy .hero-focus>span{font:inherit!important;letter-spacing:inherit!important;color:#111!important;overflow-wrap:normal;word-break:normal}
+</style><style>
+#appScroll .hero-copy .hero-kicker{margin-bottom:28px;font-size:clamp(13px,3.55vw,14px)!important;line-height:1.4;padding:9px 14px}
+#appScroll .hero-copy .hero-focus{margin-bottom:28px}
+</style><style>
+#appScroll #topicTrack .flip .face.back{background:linear-gradient(145deg,#27272a,#19191b)!important}
+#appScroll #topicTrack .flip .face.back:after{opacity:.95}
+#appScroll #topicTrack .flip .face.back .fbtn{color:#bc141c!important}
+#appScroll #userGreeting{overflow-wrap:anywhere}
+</style><style>
+/* Mobile reading sizes */
+#appScroll section>p.text-muted,#appScroll section>.px-5>p.text-muted,#appScroll #quizBox .quiz-pane>p{font-size:var(--read)!important;line-height:1.5!important;text-wrap:pretty}
+#appScroll .history summary,#appScroll .info strong,#appScroll .tile strong,#appScroll .shows .eventTopic strong,#appScroll #faq button,#appScroll #faq button span.flex-1,#appScroll #quizBox .qopt,#appScroll #quizBox .level,#appScroll #toggleTalks{font-size:var(--compact)!important;line-height:1.38!important}
+#appScroll .tile small{font-size:clamp(16.5px,4.55vw,17.5px);line-height:1.43}
+#appScroll .tile>span:nth-child(2){min-width:0}
+#appScroll .facts>div{font-size:clamp(16px,4.45vw,18px);line-height:1.38}
+#appScroll #topicTrack .flip .front p,#appScroll #topicTrack .flip .face.back ul,#appScroll #topicTrack .flip .face.back>div:nth-child(4){font-size:var(--read)!important;line-height:1.4!important}
+#appScroll #topicTrack .flip .face.back button{font-size:17px!important}
+#appScroll #topicTrack .flip{height:520px!important}
+#appScroll #quizBox .quiz-question>.text-muted,#appScroll #quizBox .start-at{font-size:17px}
+#appScroll #quizBox .explain{font-size:15px}
+#sheet #leadForm .field,#sheet #formWrap>p{font-size:clamp(17px,4.8vw,18px)!important;line-height:1.4}
+#sheet .form-help{font-size:16px;line-height:1.45;text-wrap:balance}
+@media(max-width:374px){#appScroll #topicTrack .flip{height:550px!important}#appScroll .info>div{padding:17px 13px;gap:10px}#appScroll .tile{gap:10px;padding:14px}#appScroll .facts>div{padding-inline:9px}}
+</style><style>
+#appScroll #aboutMe .credentials{font-size:var(--role-size,clamp(14px,4.4vw,20px));letter-spacing:-.04em;line-height:1.46;margin-top:10px}
+#aboutMe .credentials,#aboutMe .credentials span{transition-property:none!important;transition-duration:0s!important}
+#aboutMe .credentials span{display:block;width:max-content;white-space:nowrap}
+#appScroll .history summary>span,#appScroll .info strong,#appScroll .materials .tile strong,#appScroll .shows .event-info .eventTopic strong,#appScroll #faq button span.flex-1{font:700 clamp(19px,5.28vw,21px)/1.29 Manrope,Arial,sans-serif!important;letter-spacing:-.024em;text-wrap:pretty}
+#appScroll #faq button{padding:19px 15px;gap:10px}
+#appScroll .shows .eventTopic small{font-size:var(--read);letter-spacing:-.02em;color:var(--red)!important;text-wrap:balance;margin-top:9px}
+@media(max-width:360px){#appScroll #aboutMe{padding-inline:16px}#appScroll #faq button{gap:8px;padding-inline:10px}#appScroll #faq button span:first-child,#appScroll #faq button span:last-child{width:29px;height:29px}}
+</style><style>
+.materials .ig-address,.materials .ig-description{display:block}
+#appScroll .materials .ig-address{font-size:16px;font-weight:600;line-height:1.45;color:#c91820;margin-top:3px}
+#appScroll .materials .ig-description{letter-spacing:-.02em}
+@media(max-width:355px){
+#appScroll .materials .tile{padding-inline:11px;gap:8px}
+#appScroll .materials .square{width:38px;height:38px}
+#appScroll .materials .tile>svg{width:14px}
+#appScroll .materials .ig-description{font-size:16px;letter-spacing:-.03em}
+#appScroll .materials h2{font-size:26px}
+}
+</style><style>
+#appScroll #quizBox .quiz-options .qopt,#appScroll #quizBox .quiz-question>.mb-3,#appScroll #quizBox .level{font-size:var(--read)!important;line-height:1.38!important}
+#appScroll #quizBox .quiz-options .qopt{padding-inline:13px;gap:11px;min-width:0}
+#appScroll #quizBox .qopt>span:last-child{font-size:inherit;line-height:inherit;text-wrap:pretty}
+#appScroll #topicTrack .face.back li+li{margin-top:10px}
+#appScroll #topicTrack .flip .face.back button{font-size:var(--compact)!important}
+#appScroll #topicTrack .flip .face.back>div:first-child{margin-bottom:12px}
+@media(max-width:350px){
+#appScroll #topicTrack .flip .face.back{padding-inline:13px!important}
+#appScroll #topicTrack .flip .face.back button{font-size:16px!important}
+#appScroll #quizBox .quiz-options .qopt{gap:9px;padding-inline:10px!important}
+}
+</style><style>
+#appScroll .eyebrow{font-size:15px!important;line-height:1.35;letter-spacing:.065em}
+#appScroll .info strong,#appScroll .materials .tile strong{display:block}
+#appScroll .info p,#appScroll .materials .tile small{margin-top:6px}
+#appScroll .materials .tile small,#appScroll .materials .ig-description{font-size:var(--read);line-height:1.45;text-wrap:pretty}
+#appScroll .history summary b{font-size:var(--read);text-wrap:balance;font-weight:700!important;margin-bottom:6px}
+#sheet{--read:clamp(18px,5vw,19px)}
+#appScroll .hero-actions button,#appScroll #topicTrack .flip .face.back button,#appScroll #toggleTalks,#appScroll #quizBox .quiz-pane button:not(.qopt),#appScroll #openLeadForm,#sheet button[type=submit]{font-size:var(--read)!important;line-height:1.35!important;text-wrap:balance}
+#appScroll .hero-primary span{font-size:inherit!important}
+@media(max-width:365px){
+#appScroll .hero-actions button{gap:6px;padding-inline:6px}
+#appScroll #topicTrack .flip .face.back button{padding-inline:3px;letter-spacing:-.025em}
+#appScroll .eyebrow{letter-spacing:.045em}
+}
+</style>
+<style>
+#appScroll #aboutMe .credentials,#appScroll .history summary b,#appScroll #quizBox .start-at{
+  font-family:Manrope,Arial,sans-serif;
+  font-weight:700!important;
+  color:var(--red)!important;
+  letter-spacing:-.02em;
+}
+#appScroll #quizBox .start-at{font-size:var(--read);line-height:1.4;margin:20px 0 6px}
+</style>
+<style>
+#appScroll .shows .eventTopic .meeting-meta{display:flex;flex-wrap:wrap;column-gap:.8em;overflow:hidden}
+.meeting-meta span+span{position:relative}
+.meeting-meta span+span:before{content:"·";position:absolute;right:100%;width:.8em;text-align:center}
+</style>
+<style>
+#appScroll #topicTrack .face.front{
+ border:2px solid #676767!important;box-shadow:0 3px 5px #15151520!important;
+ padding:0 18px 18px!important;overflow:hidden;cursor:pointer;
+}
+#topicTrack .face.front:before{display:none}
+#topicTrack .front-poster-top{position:absolute;top:17px;left:18px}
+#appScroll #topicTrack .front-poster-kicker{display:flex;align-items:center;gap:8px;max-width:none;margin:0;color:#242428!important;font-size:13px!important;line-height:1.3;letter-spacing:.055em;font-weight:700}
+#topicTrack .front-poster-kicker b{display:grid;place-items:center;border-radius:6px;background:linear-gradient(135deg,#ed2528,#b00619);color:white;padding:5px 6px;font-weight:800;line-height:1.15;letter-spacing:.025em}
+#appScroll #topicTrack .face.front .front-poster-icon{
+ flex:1 1 0%;max-height:min(60%,var(--art-height,60%));width:calc(100% + 36px)!important;margin:0 -18px;border:0!important;border-radius:0;padding-top:27px;
+ background:linear-gradient(114deg,transparent 75%,#ee3830 75.2%,#980415 75.7%,transparent 76%,transparent 78%,#ff3b30 78.2%,#c30718 89%,#aa0010 89.3%,#e91d22 100%),linear-gradient(58deg,transparent 62%,#ffffffaf 62.2%,transparent 84%),linear-gradient(135deg,#fefefe,#e9e9e9)!important}
+#appScroll #topicTrack .front-poster-icon:before{content:none}
+#appScroll #topicTrack .front-poster-icon:after{height:auto;width:auto;aspect-ratio:1;block-size:min(63%,138px);background:linear-gradient(140deg,#fff,#fafafa) padding-box,linear-gradient(145deg,#fff 15%,#ccc 45%,#fff 65%,#d0d0d0) border-box;border:5px solid transparent;box-shadow:0 10px 20px #17171720,0 2px 4px #15151515,0 0 0 1px #fff,inset 0 0 0 1px #e3e3e3}
+#appScroll #topicTrack .face.front .front-poster-icon svg{height:min(36%,76px)!important;width:auto!important;stroke-width:1.45!important}
+#appScroll #topicTrack .front .mt-auto{position:static!important;flex:0 0 auto;display:flex;flex-direction:column;padding-top:21px;margin-top:0!important;padding-bottom:72px}
+#appScroll #topicTrack .front .mt-auto>.font-head{text-wrap:balance}
+#appScroll #topicTrack .front p{text-wrap:pretty}
+#appScroll #topicTrack .turn-card{display:flex;align-items:center;justify-content:center;gap:10px;color:#c4141e!important;background:#fff;border:1.5px solid var(--red);border-radius:11px;position:absolute;bottom:18px;left:18px;width:calc(100% - 36px);font-size:var(--read);font-weight:600;line-height:1.3;min-height:48px;margin-top:18px}
+#appScroll #topicTrack .turn-card svg{width:22px;height:22px}
+#appScroll #topicTrack .turn-card:active{background:#ffeded}
+@media(max-width:359px){#appScroll #topicTrack .front-poster-kicker{font-size:12px!important}#appScroll #topicTrack .front .mt-auto{padding-top:14px}}
+</style></head>
+<body>
+<div id="appScroll">
+
+<header id="visitorHeader"><div class="user-avatar" aria-hidden="true"><span id="userAvatarPlaceholder"><i data-lucide="user-round"></i></span><span id="userAvatarInitial" hidden></span><img id="userAvatar" alt="" hidden referrerpolicy="no-referrer"></div><div id="userGreeting">Здравствуйте!</div></header>
+
+<!-- HERO: corporate white / graphite / red -->
+<section class="hero-shell relative w-full overflow-hidden">
+  <div class="hero-red-shape" aria-hidden="true"></div>
+  <div class="hero-red-edge" aria-hidden="true"></div>
+  <div class="hero-content relative">
+    <div class="hero-copy">
+      <div class="hero-kicker"><span class="hero-kicker-dot"></span>HR-КОУЧИНГ ДЛЯ БИЗНЕСА</div>
+      <div class="hero-focus" role="group" aria-label="Вопросы руководителей. Как связать премию с результатом? Какие решения доверить команде? Как объяснить разницу в окладах? Как удержать сильных сотрудников?"><span class="focus-size" aria-hidden="true">Как связать премию с результатом?</span><span class="focus-size" aria-hidden="true">Какие решения доверить команде?</span><span class="focus-size" aria-hidden="true">Как объяснить разницу в окладах?</span><span class="focus-size" aria-hidden="true">Как удержать сильных сотрудников?</span><span class="hero-focus-text" id="heroFocusText" aria-hidden="true">Как связать премию с результатом?</span></div>
+      <div class="profile"><h1 class="font-head font-extrabold"><span>Управление</span><br>командой</h1></div>
+<p class="hero-description">Консультирую собственников бизнеса и руководителей. Вместе разбираем, какие решения передать команде, как связать премии с результатом и удержать ключевых сотрудников.</p>
+</div>
+    </div></section>
+
+
+<section class="px-5 py-10" id="aboutMe"><div class="eyebrow">Обо мне</div>
+<!-- ФОТО ДЛЯ NOTIBOT. Замените src у изображения expertPhoto на URL своего портрета. -->
+<img id="expertPhoto" src="data:image/webp;base64,UklGRrhDAABXRUJQVlA4IKxDAADwWgKdASrQAmgDPnU6lkgkr6ypqDSpYfAOiWlu+8pU9N4NZLDivZ1/nfIYKyMGin2NxYs/dr7xFrwFADjb590hjlIt2j6PCP/F3lf8TtR/mONl3h3xH+3qY/6e1f/ncv3RG9LzEf93xcv+fWT8j9Uvl7jpfaPCarp2wdFmS9uUsyXtylmS9uUsyXt6kQOTEvblLMl7cpZkvblLMl7xqunamAgE7UwEAnamAgE7UwEAnamAs8QgE7UwEAnamAgE7UwEAnamAfmJHzaHJGQYlysd5vkCDqszOMmAgE75E7UwEAopgnamAgExBNzjYi9mSGx7gzxYXlMiI/8DMzW6BDtVyWc+0/8TDYkqsteA7LvK4ZalGK5RwRJ91AQAGr6A1fSsSggE7UwEAnam+nSggE7UwFkxCg7MJe4YhJti0JzxH+9YHSBpgnP+2jAOGpEhGyv7LQgqu42ZWKugDjvuO04BKhPdSSWNwhJX/9i0GKHstwpOcBpqcmOmMhI2pa3GgdDJgIBO1MBAPRAJ2pgIBOpL5yPzRSMqgSLRRST18Lp3asT4jW22KbXwu6dhcPC8+8Vz/xd1QDJ2VxD2RHi/5OeVxPlDQoF9BteJmxITD2CLWsvi8zEJBqLyURf/00OUqPZQlCGw8qGqdsA7IZorV3P7bNope3KWZL25SzJe3KWZLoYnFZRScrEJUpg6Z/QPxPbZWo1D8rZH8gdEQhZIAMo2wi5egnqcncjqn14uoa95kBPi3ZMsvkTOirHVmsKxkg1pyiAz0O42Abkb+f10yKMOqmSYA2zHq4KpPjqYCATtTAQCdqYCATq6FPT8V1MkbpW87lqFBvjS7m3zR/G8sSlbbYidxwcg/FBe+0EaRSYT0sr4lFhowQtRaoQiYtghu4Cs0KZ+HZpXxkgp7YGg0OmPoHtNTUQaD/DM4zbYyYCATtTAQCdTYrUg3VkxS+yx3ZzMqfFRop9WypV5MT5dhSLRAslFNYzedqHWufN53f7kuU6B132tGKmyzIMLgWEJl1+uKlX1U/zx60Wfe3KWZL3jVdO1MBAJ1NZNMlAfTfwJ1bIZ28Br0eOJmBf/KnZ+JPSTpG4KmLeFfWGTDM143JAwJm6sdDEprPb2rhjcQCdqYCATtTAQCdqXwOIJ/elL806iShlZfU+tnKQfbM+SKYZLkMVEy3akGjmV1VKPEUqxWkCzxxFaRRxvRAi+rLpamAgE7UwEAnamAgBlwZABN+KR1ZMNU1t4+kN/aT/5er3HGXTmkGIQ7vKBgUbDAQBSo+QA6AcnSggE7UwEAnamAgEwQ6KxTJezqiQap1jlKVk7wHJBwK6PCY0SuzIdDf4JhFIqijdWP1APoYIp/Uq2383Rf7Gww3LGJe3KWZL25SzJe3JfSKxdvTVcPymleqGDPek93gogLzjQUkzKISP4yCBsZL47XdehcU3Um98966s9yaYLIgLFPC1eMFpmPbAbMxYCn9u/CQIN/CW/+yQjHEjtmTGAsyculYRx2eTMpZkvblLMl7cpZkfKB8vJ34MnOG+s8ydiXiMDuruwaWG2oB65S+bKV2qvhVHHvHnflHTvvZfSkJvALTEpkejHlLhd0ngZjqh7Lc4yjTM//kW4QGxuoT4DfnQMLTHeWTDkWKKxiL2TNZ8mXnVpghkAkTEvblLMl7cpZkvbZEja1rtAo/eMnRKUSQgNJzicU9OlSUZxiskoxspwHoCtrXZp/+0SsLhUwBx7AaHc+1fniTczQswtPsEHHi3hDDxDMytnqHaaa4DIqzMy+M6Ke0D/7jPNmbsJ63Fecy4sOMNzqfzkYA5MS9uUsyXtylmR5b9CuSACK9ItX/yxIfOChezmXycI3lkea9V8v0PUA+fc1pfzaxLSIlhShqFpp7MRzghCOGOMtCSWq9PCD9h0KRIObwYqr+dON7CwPSFaIFrLBPmTFNesxssBLgGnq0CPx6IBO1MBAJ2pgIBO0ef7NOr/X2yN8J7XoxAuE6l99/zURdZUdoxOkE4cCkBNTo7vBEnUObXpjb7qA0kV2dJ+tC5NJG2ttVehFAfDcM4o+QJYvAcYlWl3KCQ8mC2xaLyiDBgqlMS9uUsyXtylmS9g+UsGtjbc+DqfDHwqn91vU+mqL+XKnUEqW2HPL2n/8T5hEKMcGEucDhwX1JeG/UxosLOgw6KxQZWi/taEsyjMO2twARpaObtvplDrKqNXD9FGWhtkU3HS8XbANdAtTAQCdqYCATtTAPjuIpRQXZWStrOuzUONB2Bgt9JtfQSubGNidLryhQL3lbG7Ng26RUqJwAdwT1lZqqnHhDvHsqK1kaLXwcaLZR5JXa6Tz8rvD+EooJ3TnkromdgJ8qsD+d6XtylmS9uUsyXtyNrjkDZbJsEzkIzy+UMm46hDhwTqBakEClvvO54yjPvVzsltBPzNs7XZompsuXlNIMcp2j72h103FrPHu3o8UCw4I0PoUfeRBxASPr8wMAnamAgE7UwEAnamAwPsBmBIpnHH1yDJjcaNpa3UOYo/EGNBev0SCzh5aafTBBG0EGnD1hMLPhanjdbU1D5EAoojGy4FkAgdhqzc+8SoG8ui/1507UwEAnamAgE7DuGs058L3qfcrQ3I6HA0yz9oJ+oQsEgv2BsIL6SpD+KGBAbXzLlB0gPydfV9Tos94TF33mPhJ94YLqDVPNGZSzJe3KWZL23hEidrbSIV+5w13rxyef2DJcURrKZUtkBLfYJXRFj7hIkF2beSOi+wK62p+JFYZq16xLGQhDU/3z2Ok1P9LAT4Ok72YMv5+1XoKRSRNcnfESn9UivmYfdQ4/UKbpuhO1MBAJ2pgIBO1MBAPIBfsPpfYbu4z7uSa3DQdbIGGoZBhLGw+I70S74KMNCKknNoXpboKbp5vRU9b7ksh1BlpTas8I51bV1w33i8OKH/A0THY6jCtDPPWjRoSluUsyXtynSOTEvbecCH7AQq+x4CDcVwTQR+ZUpv1O0WkJnCwIb1yVgUPhqP27Tlc/JfBckstddmNiBZosG1ds74RpMZWzMmAgHog0ggE7UwEAnUbmMZ1O+wQ/20Bg7Et+QUvaV5k0Rg+gTDox4w+GpcPs6GpxBk9+N85uyjXY0h8OtTYoj+L/GX3mjx9zkL03Qz8wrZRyaWZL2+HJgINIIBO1MA+M/vYWx2tKcIfBSfqGXhnzpiDO9AM/n60hHjRv54lau2Db7PunMtxstDyl6iM6b+DsrfnXY5MTAm1XL2EDkxL27tmM5K6ggFJF6XoS6q3+CPa3r04ZqDayIOC6Z4I4GpVncl88fgxv02ggSxI+YYYPWXqZ2VeI4V/3tympv3pgTarvcr92mFOQuPKWCUZzhV+vnFr8KCBzkNWueqfBDPBfrqDJGMKQC6hHQvHWzuvW/lFJXwJXaA5eV4o0doCnvCwLCqtW3Qye2soIB6IBRTB6FlvjfK8IMNNrOaXRFJlbkewPbxwQRT9/LDR8mQPG0HNh4jeA+HP/ySj4ak/xGJHnFV1Ju3AEJ3AYyz2MPkwWQOEwIFthuzStOx9zp2pgH4qbcpDQMaRxuPRy+ofXZMqZe9AO7ukondGUrxZ/X3Sa/oTK+8LUzWb9pfID0IzEKUDSEyF/i3gG+atIG2T2s8ZHMoLwmpmaFlFUO6lzRtTk87kNL3QRq2QzOMmAfFUYgQ7Azsj4562xSvSi6AgXWGSyUnvSAxHawIcHRB8mCoHJhDRbrrMXZyUYwvcChx3ECehojOzyJMQZUmTgSZXlgeFhj+0pWZ/h58y1ueS/8N6J2pe6y5ANoQDo35b/EE9v5dOr+C8/cAA7TMDTcR14r0Zc0VWkWBzPEQhAgIdq5Zz2de5XhkqwvZi1EEu/gUoAK6PKTGvJtXqJktJUHUXn/snBi31u6qMxqkQnQ/loezPI4xr2JOQNS+JsMBl5NMAdF/Vx/9nfa/7DNaY3auCpfWlWErZr7WPIE7sy1QauaydgMjhrpkdbRFyw0ScIUthq7BjqGo8zmLGO2bXPpzdAn6tOCSvfx8O5nXEnvNc4l4dFGTAiI0Py5zLBrD/pSa0Y5a0klaEMbSExKvirvNcOKi6q1pTNz98shXDURoQMJ9kYOgUa6iwMQwhTGkRzPIzFCFaM+3wfWru+cXH4TjkwbsAoh4QLlxrH0JTS1E63v/euRBIxpvpQUKJbzbChHOKqkpbH7mbtDBFdfgHccxkbsGZWrxYz7ZbmcrpNNovnRP1U2u254bpy8mRbg0LimWir0rjlHYALthClItmlFvxLE/MDc/rjKX1rQXT5WlaB4Fdmyur1u0idOtLmdQEjZt0DmWD4ypKKHdomhXWIQTPsJ4RO7RubRoUViv+PkUThRsFe6XQ1qkkgIKlKFJ0VCzBlOCs8/C2zAfpLFMm+K5cfhTk7BN0SZ0TOR3ugscrgimCfCRJUyVGguZnB+GhCB5auYNTaX1nsCyqcZpcm0xYE2ENye24k9BcNB+ebTZGaq07aK+LdB1pOVeOpXq9DSn+dl/Sy58C0KqVqs/Op8K5BAiYSh05/PHx7kedduFcE2/2arOdqnjviBT4FS57YHgCGq3Je3F9h1dmInVR5QtzfFtY0okiArAyg5m8MM5Ex6DBo8yhaqX4PfHcTZ6EiIRXParuk95s478V0cnuJWWw60gJVdFHyK8I7AalZrv8QXBqOq7b51IWIBhBjvnK8iFBHHGZQ/JiqNxZga5aZJrjtD7g2pyd8La563eZryNU7xketSs2DcSGzsIXuVGZxWeH7wNy3GWSWPAXK16pOD1vQlP82v8lcD//2jlbzhBZ/YXiBrRpIEG7qR9XVOP98+4fdCJYLZw8DvP1RsEmbMp0cMxzHnGQuy0+hBJfBmZysZbYs9zUGtimyoLOT8msxzyGDvQXOiSJi3jMXtRRGHfJUNnprupxsSb1RHD66LhAa/DHEDFnxOXVW3HUkA0XDaHzm8WsMKJ71uXYEakagKTZwHo91YSxGx9+4trCbBMt/EqKiXcWyj5VJOf/6FEjpolqdqKH+xc0miQYMh+xJUXF96829DV2S7nO0Qw3fkcsrKArXbdrhPTSra2NAXtFnLgbd25lErTGZiQ43M6uduUz8kZAoPPEMEYFqOvkrrY4/CpzXoagaIiys0+JJvJIkLSY15ZhKt/NI6831LlWkgwxCnsDR3IbFRaXm10BIOjoi1IRpD1Pzf1ePj2kqd93IYpHQsZ+fFDyJywBOJ4PS9UcUCBG8yJlBgZGmZ0Q26VgXhIdlw/dOrJenRL9ft/FoKyhyRswmOLh1BEXCrUTXduF3yQ8QmLc2qVk152t/qsT/oceCj+/ta9PTAVdYyy5lbh7W1y//TaVXBkKGbkBhtG29KI7702Kl4A347x2FJuSuPAxeyPSRLJ4cogI6T05HHTiOwT9xuPv1xG9W/HAvzhtxaf7RtD23kGQ1YNJmUAtjzq+BDto/y11zCSQHY0yjh4n2iObmKYWQDiYXPhQJdo35pjcpWUr5UCjiK/kY0G8hPXwwivu+ua0ei1187JWOuq8GjeK4NhL+5j59ekuiViOvVCdRUUaIPeGqvmq9A3OG3eN90VK327L7D5wEVLPXaf3rBcSTa9iUbyFCS645+RGSDeFBWU18y5/A2cxmnV3/jUjwQ5JRtEMPPUVMKZhPphxDBJayUXxHrcxUIiFf88KMEbkGw4bzPOWNlDUoCX3Ph/g7Ppk7goE5I9zFTpDX7x/8cBH5LelYu/n6LvUcGck9mlFIcpyS1lkU8gtAaUAoPKgOZvW3MCne66XRTnxCVixVyiuM2rL+BuN3rPgebyPEQamgQeVjDURPs6W5ndTCQ/VZQr4IOpCKPa//+DDcSoCKJDFYW2mE6riUg/4StBzv8CBLEIyO8ajZ8TdvOja98u9ojnlWpAbOCyVwR1yUbIalEXC0+vsJRn0exI0HOhajwLwIRHNlsaz9iK97YzFImjGc62ToB9YECEnU8ANU7bhkk0NV/HaN6TF+3sr9qrYB2SZN2ttH8EThGfmdd7ieHtIcU+2NsTNKytlsKn17E2XrdQybtKR5+OmSiPgZOhBumzhLeckyrtl0P945a05VPVjGrAL7Cg/sH4ynmtDmTTHmEiGLlj1W3sGeWBrMfjn267RtTBmmlWx8iiTytc1XS68bebm8rnvab9zqmDQSlDi6TKGhs8EYs5yNdV1leNsJDMojIz8PHMHPXXP2M5XGnv6B60vKRGK7i5WOUiwlQue419pcnCqhcsthe+wAIBnT+NOcSm0BE3/JV5t1LyyxA+hCyoWFQv0uJHSh6X3JjFSS49R1+bHkTQAT5yWhQjOL7OdBE4A9mk/5UNvTQQjZxpt/0AYuE5jKTemCZmZNOwS6v5ESAAnGjGmrpj1Zczes9ExR40oChP08S7DFvIqYLhnf0ZovBky9Yb72/c7bIZD1Q84BzO458mOurF9BXufqwWAAD+3F+CB3XzoCAA16PGl92/l2MwioUYIOpMyCNcSZxFpDv/lp4EjpH+j9wpPKO4guweRu0kA4TmBBiDiQsDErCoxHBcA9JPevuaV7YJDPtqqqrzOWHP787AtLdi3BZexMc24tHFj25S4pcodt/QFPQB+8vj76xt0Kat2TvryYG7IGXAdH7aoINDRN8brITuH54cb4MaZBYQam0PN1GE8F5yCiOFx2y/q5h4Js6642kWUjK7iZAAGrExexAEgcFJJD6qKKQj2nnF8dNNKmDoE/5Kc2qSdnq00s3EF7EdO9eLEz9fREc2HZ7XX66Hjzusaxgajtkv5vZjQ2R19QvEuU/7FPiBptik32IyMIERiuJzYY3W4/M73yQfscYQcjiZQBH22LTXUPnFtT58hPJp2C8GW3LDGV+UNscaLSlwtVOWpVqYV0aEAHrCjyNpWm+n0sKgsMnERIJZM/CWPddZ9El+HrEuY/t15LM9HhSBfn9LxsYBq+DaaoiSGADFgszJH23FrOGJY9OAPdTxIm3uxExjDRI5x9hCBj8ZGmTpqMOBBzFhnLj7eaxeJhYc4Ay2IbLUDK3zxoxhWLIAB+qq8e9jTPS2vUFgKXvYx6XakKeRfQwB/Lxuu+1NeKKiZ2PuYBlP+5tRjVjXb1VifTnKEHjyD1NzKGBIlLgqxPSorsxZpVpZSmSf3awwJoioMcHWPeJokpcuuPwc6G3EXYjQsymjHSeF8ksg8AwFKhPHa9gJ78i8zBIZCFfyhPDAEHdQnKfyYu/BTvIq397h+VZwBXP8brgMJUftwaDoQ0KC7n34xDpSEQZ2eH4xCPhycyZJDUSBAXZeYg6OlpjocmSaPNMz4HmOoVbnHlyPjEo0z4/ZTKGcawgw9BWioU6uI5K69eT6C19DF6a0nCzbkMRL4e5pLswrd9oxBxrrLd4K6jqyOU5xqkRr/1RkFSZXT83BTxsJworCuwjzf5DJEliUSoQcxoYZiKKQ945LO2CkJNSq7BeQosfuE24RvOD6AZulKxs4XJYsDIS/pV8ASa5AlZYZtVZiDgEApngLoAHS/dwpt6LgB8KI3hxuMyhaoB4zLaelJPbN1nZLtd20Gn4GI0ezM++EFeIZbBlAUoLOr9AJOtc8CcpMDMK6o64YpSr4reu2z3ZfMgM5NsjrKYlgZ73GwzYM4/9MYwV0X83XTBBmA13lzn3MMBfqoC1YT3nfmdHZzxk7qpwJoHeEhNV3tdiUjbgTT/B08iAtS9zkcZWp3p4erRTMhAw3aupMSz9zixWZFLvXY6tn3wGWbihdTkKuOwH1Xfjn4VSajADyjEHpVqM5zeq3Zu5Xqsnv4ofxc9yL5oESnX1G2IXESWNpk83QeV3q41M7+KcXxKhMNyOI1vK1NZKUxIAXwRRfMKh8+H7SF8WoIwqA9R4drfOqTodFUYQ08aalmG77FejZyiVgD+Z6foE2Prx2Q4T4c+mqho1Rj2cZurGoVw9cL+WoF7AQysuHYJ3wJruJvD/+mPhpIKtPwR20SfZlQxJ9RscimdZHJ8VjY3F4eLZoWpaTij+u6XT+TSSwqJzBP45QxNE49Ko+aklxOXIUkkWOmzNfTBrxB3x+Bp+y1LI57OUXqeOoA9q19DxB4BIPAs/FP1FkU3xPRYFG0XGvMHzWH6hNUMsGgvl4iBkQAW+9w1hszH/7XNTQxEX6QvZ7gxEmhoKKDVNo9HYzGOJXeQ04ivFPjGfkwe2Gi/Vs8hWFPJhEEwRDlBPOsczbaZnXaBSLKWXQ3PCnrMbXXhZq3IYqFm77XChVKZCVKKj+VJ1zPUu6Lw31Lp/HnClku//OpQhLzJw8iFt27IhSwWQFPKC7JGDyUSWmmS6cMnNF/wCouHhWrJxmPRpL5Ti0gkhzK8NLy6PzWi0Qerta4Os2g2dBPzjk1FUHRJJJZFpPUtKpYlW7qZNe59IERZ74P8vYvumjOIJ3TUvtfg5FjJVQtZOAM73gRkJwkFmV3O+o66+hslsnpj7AnYwqvN5KsOxheKAhHLa8HEFEA6S61GbExTnDNXR84ICjgFo8IrU54YcOwAtwND+Sy41lkROF0dbfdwuJCv+0qR2Td0v7AxaoybMmoQBn7wK5XU8KW/vr/E541vIyiTfe4VI2B1mazNriShdsV0cFwt5uZTl/BKAj1gSM/3xgb5U6ZA7RIA0MDCWUANPA+/jTmUhUhCa/WJvRfEnbeNqIr7kZgbDlKnAKlKzwo17Rb6sXAnzozeJTxsKyfpg7YJ8OIu15zMwOqmhEQJBWRgBtXX6RuoPnuq4u7SRDch+TFjlabqDnTqmiQSRTOSLhQDJ1xPmoyy1koQlJIv21uY6vT1UVzGg8T4LCrltAPlC9sF8ftPZLdwJhkMrWGWYAaoLngrBLuwZ7oHq42AfsOMPJp1R1thewXflq/am/QIofKSdcIzXVksp5Ghe123TzRxzEaMMu9FgFZtcHeGfUD7x6s7kbn+BJtcrxJE9QQ8gOuGJzoNh8OGC0OVbbKHvsXvH+JobKT8+ONm0voSGfyYgEVCCBCFjupzcneaYZWLq5FA0OdEL2yjNFVQ9RHsnkZxEtlmWYh9AF3zURlrRk0Nu1A2uZp2Y8eyDU7/7CeelfxwHB8BIuvnx7MAHzhKsm2kxNFQtT8GDRqkFYeFr02PUzWy4KtmmD7pkWV2ode4giGaa9+1krwVBw1DEjIOS6hfNaOWdtb7fG9RyJhwbVOVj9qK1dHpcoOqgGvOBeeSH8gC4yYn8otHNRdxGpMAMFyyaNINK1A11/+WH502WoN4ICVFhgsm7bBW37Y3WlkY3Ed/IvTqmpUMHlPuwDMcVepY5ra+Y+c0DLlGuAwW0C8YWyN/igC7ozzvr3EtJ2ipocAMwidHnZzpRj20oRdekTg6XDPFxC1WghkAGxZ3AoqJdfsjZEtPUFZ6qEngKq14YrsUcCPq+Kv1CZ6OKVU/kfNN7XFn7NIdQBjg7NHgCYwxqgrm5GdPvVqLWMkC5XFuueVBiD9Fwf/bsIfCvau05KUm1dzU79+aBvKC+IqrIpg6lu3sjPowleV/ZCJCLV6T71HYl8Ux2aqFnV6TugNZEHpaEuWz5BU2/R8h6dKITPXQVltBRFW+BFtgRRzEsVjLR8Pww0bDxeZZsOBhqlk6+Lfp2v24dTU/V36U9TwhsZBXIzyKD9vvvLnxlr9/8bJ42bc6yrpkAfsZoBJNAyJLKExt0//U3u7d5n28mCXEerueMKxEszt0w480jAXN9RrHS+wUA7sqGelkPbvfDc106ZyL/fOTAhRC/xTJphuKUreLsiZNFsAAsGSwsy3y0TwFmniAOp3hOlj+xdDx1gmv1Ykm1k5YoKdVypCBeSHgjZs3ORnVdG/ZnB5Q2EnHdmeGkPgxCBUXlKrXpfPNvS5JDMxcxSp2KaD350YReNrNu/tVjGobc+1X7iMCMsO6oEd1L49EZ969MWxIxZD1RnZCo+wHYmVj9hrTgnPXmn6FaTl90g+YgVJ4naXu9mPmfCowGxWsE6Y8ZHq5/n4Cwj2nCtx6AZUIoSDtCORQAfz/UZH58WXQtV+0oKVZkkxglzJryJSlm87jrEwMDsNfHSs6gEcRnXh+aNHSHh6a2SJ/zmvLH3jfjjHplFtbSuSrmzui9O/3meAgus9ClcqfSJKjkrhQm+j32y+JKhBDe4OYLDeWIg04DjGk/RxL3wWnJV/lD5TFgMt1og48EPuF2mpsUbd0j8IvYyUXkxSEC146zd0Ld96roOI07ULYhL5/p6TmphKB4D26k6RE9rW+YNetbK76QuL3jclBQKtVDH1vSje5+hzdnB1LM44pe6mkq8sLOmu7fQRRBbg1WstV4FDWp39N3XPZ1BcLJuASWj2ZoFCj4Tb3OBr2ZPHOk8lDQ7Upyu5EwCHrkGoVPLQ0D9j1P1AiHHkVHnnByZzA4ugt3Loacqr0kbZUsa/40QMArWAAuntQAD+K9L6FUwfz9uKOGxc2tTsDMWGobUq4r0jLhnKWd+YA1hTRsXf6RKU5mBBLPqpe6T4IIGWrl0DBNrn4/CCHXcgS871Dp5Zcy4nr+XgEEB2athYuSZCWplCqX4XxqeTKWJcQ0XapsgU5iaKe5kIE0Xio7A7n9eyBRuZDLmfpZCrciwtSMfafPPQ5rty7JjOenN1vmskDHUK0K/fG8x8Yk8zMk2VpXc7qJHlrRBiAKcRx2cGXJBoWg5VidbihN6R2vpJ1+3UEsbqHdCIysjHj/YOn6ZFg1qH1VLqeh/uS0g/zp0IJFBHSBRncvCLP32PYT5Dh+LFFWSbqWQEUo3mQPz3/h4NLqByPd8NQBjcTFrayyIn2Sn39wrhUfMnCFRhtb8LTIJLvbUCcJ4LoUxgOqevGTU/Y2L4fR5VO9ubnlnbu+C2xwG6coeZbv3+1OJmk3RVYEg4JfRqrQZ8o43d051JVxaq3TshEbM3NfpV6Ue2Aucu3FgINFoPwTjb1MdSwD3Z45Uv7Bifi68Qg/t51HChUURgiBaIXcMkni/0rpzrYsvRX6cPcSumZfPpg5Z8auYw56ICROcawlfB+lG2Rr22ZH218KS0gQFFGUKiVlgKkNZucQY9RNg3LD8TvTDenk+j74CNEi6WYTA/heX/GnKB8Tq/CZfQ0Zj2nJ2mRO+tsd7kyXYFE6cWwHpnkfugONPYpqTHbTNN8oocB1mrt1I2Efc3QTACMLa9jXkCxkeIlLSk6qrJDAcDMnihRKz9yrxhUFxP7T7otPvjXQc54sSQrdcUPE4Zp0gqaHDafGhnFT+tzBiPzK9xqvkIirP/1yQZIsOS4caaqRL74AQ1uoU0EBaQfHdqjWsvPBsJCEfFs2J04klJO8OGZjWXYHNqZ7me9L16AL8C6eT0c/tapMa3CbE/STpwqZ8f41tL5eKLdJeT3FhWRp+W2V58FyTqIwi8izY6giZGdIPDiWSLfx5V2v7YLc4K+RHloNxbl3TiAzDgGOdLAcblfUPG92GV4JZq86wAAHyhBeamEgJAWIubJJpEtV3e+/3zIcV0c5UQgqOvZTSpV6HQ7lj63xkBYICfrQx7S8bJ0ewn5vx2QKnqlnrBokNmF/FX0PPsnMRoBSFN+Hoo6VX4T9zWoKqhcU0mZgw94X2AXeatzacZ0k9pu0kqekdeJtChZ7swhgeOkFbZTH+29a06v92NCxmLqCI8lcOKw/WgJCn3Q82Yp+gf19ulcEszJt9YbuYgRKLWdGwQTxAII/1JbrywLe2iL5mSotNTCs29MlJpmFLbQ6VRpHveIwuMB62UQ9dVlxlGXXwHNmqdBK21Rp4xLHGE2lRqe6MDxXsY105yeOCGYTHbecCQI4nga4LMOIy7I1Ha+tlgYheqx1SK66gwSCnE6Q/dWHGtfBMFz+zsnDufKOX0kvp9hqca+HimH/mzfoa80Un9Ddpgv7fRz3zy/ThZeIbnv7wgSAybYMSC6XEyZTlvPMpT74NojT4Gc2VnQ0Vx+xUWkQxp4DYuh8RlAMZU9YjBgcAK3v1vIXIoVjHQMHKNOZ0Ai/WNKw7mWVekW2gVeccUXsXkGEou6BmkeTkxunKH2rPGAcdkhPek1PDY+Z1EZ22BXDmp651nCsLeWtIAnhbKzit9mY3Fuejw3omQG2MxsEt2xTaxHCaYu2kVUeOGPeYAL7nCEBpE68U7btc+bN1uhQfCuyfOTZj8ljc0OmsantFsT9+TNUr+2CfMRz6Dq02h5Hl83Sz3J/fcI1z9SgxpCtsuWP9LgiAbFh9/LP7f796qiaCJcZKMvyGhNu8/goARXQ6lg71kyzxbLJL9/axm1rPBSj0y6MqEWd1W6Ym0nd8cIxU8YY8bP6VbEkqmdgisg1lRpJnYSqlbKGwpQ16QSkFDVhVapaURplLSphSyAmiYsog1ASV1iEVRcuk92Z8vN293ybOT0JpC1IunwuFH9kAaYSzCut85k2k/VlphdE8yEnsjOvddXBYsqtzDfHxnppbK/rufXpl2mErnnYJNUB6Y+Fs5JtXahCFALAbXvpU8jiOpNb2EKHfg2PR3MRGBQz3yh9LOsh6hSDCexWSSPfuCVpTNvtPnU0e4qfseAG3HqvxVlAopRGS/gB5Lr842go3uGivIl8WFcReFMDm2OMKDYGLiXvrYE1w0oPxQCNpm05x9DPDmXmQOrKFIoP/Wwbtn5Qo8ZmZQTwOm3TkHUHexsT6QwBE8ly45bekyYC2uKi0PrmZZrb7fVvwfpDm3mPSj3ErFG/cUG+m9QBwPpjyUfoC7zBTqzUTfQou/fs8ijQckRtYZB40Ai5iykAMGaokFqk1el8jjSAYQoUqLDYh+gFkum5hZneFt//yxQCzkKAtntSqF+pcbUuvrSud9fStdc7Ov/k2YgPOPp40rpt6qPFPGb5PELJ3q22Mg1SaM17/cOyUn5i8Ih42ZewZJIB9eN2ZTMy7Qws0rT2eTaZOvOXsZsX2ZjMOvCndtXAKMCX/dxAXF5trotibIoMzL1snWvA6RPQT6DBWW5sXwi8k2Fe0QhHQI7MgwN6P2gciFs56ofQpghLd1SZAIuypUzFZXV/3vfvSLs3qVeAiYbBvXvLwZNoAtsckDIZNQNwL0n+jq8/Rrc42C94skuiPcTl2fyxXIZaGg0+1uNclWMe0r7WrMNbW6PWJTIuEBjcDpoGcV/0EMdVTTx1mzjTqk7mtytaH6EMvYrvECqJO+fIB0SqU2MqsnCj9/ih2uaym17X6tZNIS9UXznEF+UEKknow08m3/HvhNAuwkjXs1KoXPjGYZh/K177vqxu1bLuDGlgJDWSAYTkddNXFCvlVIUIfYINvKqZQLO0e2I9BghAEUoeo2mM/cVxfDTywKaHTSgd+uApqWmGZ6PN+J2+0esqIYUH+0iNKRfLV9Z6rptazRCpB0fihNCOxQ+B5RTT5KIj474KthhTQgDfV8pq5iP8Rc935hY43iJ4QuWvVABtcVgsmCeCYQS4qcVgxGmyMDY2terTw82XCmLPH+nrV6iLh0zOXY+rPDwNaE7shYtNbmBWpFeK0kbVJXMRQvmX90LmK3tdc9fzxjXMtGxYdAqQW7CxHquyBzhiD1VQGBSehnmpuiIjRPA2hDLN4c6AyoCSJ3wjgxZTXrKrwaEmu+/KsFyI+HE5U7Buo63NDaAqeBdKyPtCowz4xLOE7uIzqXqP8mj0ShzWlDZCpDVrjYmMgUnq059luBX0zdmUw/UqPshyNYqgG5wNfopBjceAzoYrFzjYAi1ES8oG5x191FIOSP5U3lS4k/qj9xEM6zhenzUUlBxI7qp19MmB8DfcQyf6ifUQvwl1/2sfGBxrHomjDLYMhhJgVnvfQAaOyR4BDyNiVvK/ylsdO7I0RrXII3R8hoLvFSUqg414nP5sB8REtzavWtIycOGwOuuGdv+grgvRdqQzR0UpWNI5Rd67dEqmhRPWqKVzteko31Ghb3/MKMTxWaM/pAQmPuOgbYzbYvjUNV9jokTik60ftjnNTMGKw5+cxms937kdRlU8MayIYD8k1meguriH72jg0xdxgYMgAmHTEXjKUEXWdEPo8hFxWcjwCg5WlbKPeh0M9lFXqoxF5Z6zWv3+2efxbc5tCbOCYmhXEG+QKQnDzh5DieQvLzQ/HhaNWUBUHznlaM5iMIGW+XVbBih6CyGl+T+pw9k0eaKxGTSqkbPhpd1ADPNg2N/4Q75Qnu61W5Rz7dxpiPrcXdO8/lhjbkXiG+f/VplpYQy1+Jtzu/w19rPCaVB3QJrmGMowFr7+n47yHEavGM6Msb5XvG/UaFG0xbEpmFWkZR7OtZJz8pSBarMmJundFhFtDEz4kA268DrnjbxU+4PtGhLsm9BxFj1+MehQc/LWINTSRXw8wXlVUsLPnUfle8wKW50JIk+0roDgLqH6QhCDhvlWzXULbiNfcgnV7t3YaO6NM1WISZulkzM4CUq5CnmyuXW2EMy5KbaN7vPAsgmdAgkP2VS3C3e4ODit6cZn95RnuVSvr0KCd1PTTJy+A6rx+bQwfJPozVIl58Tg4tKuoCVyC6LFrBooJMT4n8rzfXdqlYeFwfjgXLzvDCvKRjhfh4e3Gogj0bevSuc123gc+yy3hcMhRZflQssL2HYL92k3LqVW5XZ6tJZak8rL116IM6zSO0jihh9qBlhDAzPKY/O/7HeZNuUvMhRKy+sXpdBdqSnlutk48ZET9DNv6KICCFumcGnyIKglH7HnPEHt4Q5PnrzVYbimrwYVj1KsEBdz5OFFUanGARy9eV3SfJ2LtCViSJHkiwRskQ9EI27awFvRhcYQNpCD3jkxvEwVPt/85omJAbtn2nX2mJTSx0QzIS/8I41E728EIE1hzoJZ30z9FKOhXNiqqQ6XFiqKbVlhOF+w8Hy8dUcggdfVsW8/iUQLHhSksuHul+aPomuALrPVjcWZYW/iet1rkZ3wSQq1nI1ZY68qob0Wr0tUdT8+VDkkCR8JUg0sTV6kGBw6HvJJneoCMNPQEqdCCMiIR4xI/ad2KwFYC+VB+9zB6H7A74rZDGbpqDWoFxxIBl5AXlUPnYQRJCn3v2/+gN9rHSK6ARwPYnnoaxFhncLV3oR3wE1NJP+x6CrnaYoD9yOEm25BCnAJqUtFfjxZ0elpsrWHZuvUvd1k/89XHr+pU1NCELI1fbG2fMQ++7aePKJgPzwPbJJQk5hr5urRiLLM+HzkeDuxdfVVNUHx30pJUMX3ioM1e+Dqtev2VORjQHX90i6dq1TGZ17Eowd8MrGYDefpjiXrdBSsnKOnNsEaiuC9sg9fwSCNgG4wXWPa1OTl0yygMt4y0U95f9KqXM/Jda+xas9WTonCV6PU0Jr1xbydR1gGPgJvYAJypZbBBo/kfDvck3aV7DCWkY+ugqa6Njr7V0n9YR18n5LCewfihM/vDo8wsxwK26gGhLN2jzhk7IbAR/Y9trPkG1WljESRI2jtHdhnffrL751+ka2e5572BLVMbzH0Dk9TWtiU3tsLOqADi4M3u0Fx+CD3f4r98BA32YL17uoSpgNVTI5SQRigtH3EJGt3nShZMoiecP7WXMe3qbjwBnSO/MYJIbsiePPWCAUnxNLX01q6/yge58ts9u6B/YlAN2bkPNFhOLAWAMALcKQ3AAUb1LVabsYnZ1ZB9naXyO6XswTjM9BUF5mV1Wvo236sVV+K/w533vmAUO1gJtJ+P86hwgwxkfDi9qhr/0MMivdQ7Ay/GPGH/aUl7Fs/tjvTgQfiI1AdyclldIJXqvwCSdlYjR/WBjDb3msJ/Tg9OUzfEHycXw8RvK10KDcYmYhKDIXBDagyEpj6r8Hyex7xj7Rb57xk6T2rjcJBXcNk+9I8IrVQ0MdJZz/7l6IGascS5qaq1B61Yi5NoMLHZqIkcy5cuOG2YgqydBKXez3wERE/fyM2kCBkduRtlZf3/f8AZODAOca+qWnmZ/Kb48yiNxCeRweVi/OQ+Bvy34YOjipTwDKi4HyGadqd68DdFifxHaAd0EUvRJRFINBK59W7SjKq9pJMZEcDirzPyDuf++0VXory2FwSQ4odOVkIS8FxzAR6VlIfjaW2XAa4Dijc3jtUJOFMv6uVYmu1pfCPH7fUbA526YLPFoPZSFz6BuBrdMhuDEz/ajj7LWVCIIFJSXg5MlfCwC8SaiLRPjpC8Tcul3+LKpri+4L4zt/ha2ub02FRVU1h/a4mO5b8kTadhAQEZglJJHDjFKC88kny5SKg3pjkNT/krGuuP5aQAuRWlkgULIPbPpTDazj1HKdDFvGUmQOyN3WgnfoEe3FD8Jak6OZUG4myyg0n2G0gq08FinnffBJMUx56KCuruu0adVn8zpK/bSikFlXqgatoEm3ClmhXEJNgmecYMWM8vid48rG00aA4EltLeZBRkqTHEs31dvKGaPcIG2zCvi1RBZEOthwNRYFMDm+OjeZcouiv35T2NwRs0GGaE949trikY5Ic3cmS1AY1ibtWL93RUnsBrumteqdCCbdzYVSjF1GOSSlYEW+GvWjdHZf8tx3YJcEF2b3pWGyWm8MLbj+NnqXs2OK4tBOlcR9oGcH3+haXIo8wjkePQfk0qTzZocHx4gLE0TCTP9Eu+7mmwDQXEoMWilf61AyfG1GT4yWtjRdzWtx/VicWtEvwiQ3p0WYD6CUQKu6xV0OBeoO7ksZ89IayI8eaBloKuIB7iwJeFoheDXzDWA8yvlFzjXZtApUl6vO+y1r1xkQiIvbCF68gKxALhifwjI31avMEq/3RyOjcawrrs2VSBIbOJfWKsV2VrU478FfWV3P8eDrar8+I0VbaGefvL4mixTLC32zer7jJqnlmUWQtH03o2opSVv3UMzuzKTj1fVXdJ9y0hBXGhwKWoySAjzDsmks0vqnv6MqPow6B1cwSqA6Sg9L8/91eeVA0u7l8IwmPyWWG15ASqIa7QPfPvLmArtN2p053OeKaj98qCteGQEDoLkmFYhE4CCh7Hi5jj6CIa6jN1aVYpT+qqN4O8UiQT0cTqmt1uikwRp9+GhckvU7KgipUtF/Zbv2KZYWfu9CG4M3cA1rrsodqCtA1PVq6sHCIpKkcdJyxh/LavG5GtlkmxgT8MF+8w3HcUBJ455L7LD02Fk0tO2AzaLNetg3pMik+nJvK6pAfYWJNACvf4GPjRuM3VL+lZ9hlw2zaf9UCP1FM0l+KCSK7hRTaYcm6VusnvmmGy1kMJIdeA9JmEcyfhbs2+Z1CrO3ItryPxuPXmLu5xsHSc5MVM4S9Idq+wOvz9cGqnUE2QmQNSDJYL4Wiiz5ox/l02M5yj4AaB92REE702EJwGbBSrwQGGER8UUwdfcD6Lh74IEqFclfzgihOKun8j/2PS0W2yRLcONTWENNQX/KtRa4vHB64GrI75N3HJ2+1VTP/MpBsE8Om3gJ7Y8aiGQTEjuZoL2g06TUqMEU5h8nReRO/KL8JLkjesHFPpUjhH6I+ZFOr6oXggTluW3/Kg50+BS7YAFkXOehVJnTI/MJz6D0Ber8PUPMVGQ/bEsXE2Dzq9ubumt0kntVkfJJ+iH+K9TJFhdWZJsE7YTyYrX8o6eYdHi3jB2E8etjVrtT6Dl7AHlY6Nl3NKR3eo8nl354KJ1J341Fdfpv1D3/Yzy0Svg/0i+A+2KM5yyKxhQtO3Vu35betFnoefMFMd/AbXS8ucySPbfAu7xiZ7hnOmLwPUFOO3M89X/IP9CiBsu0rlUp6X8jSSg39NuDqUtYNIJjCtGPmp/m8/QYc5IaDFc0Zs8+boNipXZGIsHXqwVN17RxMSTz0841t7ipK71LTQiHXBufPofy6L6zbd4BSUfECV1e7Z5tBgHEQuCks94+T2Et6i4sOvMtqR3pVJv5MkIbotQvwN4uIWPbHJs+OitZXsax17D1Yb2MZJ1aiODCifYwjxH18FNm2CckCmAkRxJahDZNsRCgDjxGNJWcCBwTo9diH1/i3MrCyMHE7mEE6f8rtLccqg9Hq+pkCcFHd9/+dvBdlzTjsSem7Gm+KsJh7EaGDAn2FK49l3B516FjMaW2hrzeX154BRLHZgjpvUrk0MOeF0T0rlIh54UWZtItVfW+wcCeigdmm58OO7PuU4gnA4NdzgmrMulIDfForHD9K/9fiz5ZDyYnUnV2kaUgUtHry5blUk+e883Zd5Cbo+ZitHOIvNeSucGxzN7iGu6/eucNEhYyThVMLanhsGhxGaE+LE5y3HJ0e8mJ9LTZ3658P0XH6QBdFL0s+ijjLT6I6u8orCoFMTLJW5hn7zBHBgBLqUZ0zo9LelI3WH0gU6zmWm/4/zvG7KsJkvxzma8vWHOejghzBM0yxh6ON+DT9BsDOlNeFwKa6vjfjTrQ/JA4KYCFGMKY7F8vcp6eKTuQFinUIPQ90P6fzg1m+x0zYMuYKK0hrj87kgJMqGcGmy3leByj0oRTjtqfGy6cqPKqKQxHuc27ruljoCkMMkpnLGQHJSYl5fNG3uSNozJA9NIHgCCXMqSazpEjzjsCGYjZLkS076qMxkRe4iGBGR79Xr1IwYmEYLoIe46UgsZXHN0KQsAvodrSw6+MSTGFZuWVOLmWdsFgqCXQ0dKRMzH+qfObWMAiy3H9z6i2tSaR2BOAUI615aui5qLUQgAgwjq0ZtNVE9iTV26MjppQW8mHaTlcyxk3n38vqo/P+W5LFo+Mdchu3nIS0CRi1YPwIXpNiExnqmlNK6vQm19Mxwq8DJh9Pmfyi6K9arvj0L2Azooq5QZA2e7nieJNU/2T3SLfEfXD6d3A3U+Us+PU4nUJOSoCwdbjHE1CQWJzPJptZvnCfWpxozZlwVLIbjpCMVaBkVZ3/U+OHaZTU5qq4BaVEPV0zVLumedOJP4XgEMSsgnRWaGJyuIxpMyWczGFlfr0n0jfeLo1pgwl7scX2haDwPmaTKGfIAHLExVMgSG7D+g6DYb7QS3wZkgBjiPfy1ZDmoSWEFc9KUPkjWeLFEeCUrflBMkeC7bmSV41U/c8XIaQHkV4lebI8NK4LMjDhV12GNUNHPnshkAYuzms4zhsPwCUnsBsPdq7sRA6JUNaefzQ8zsuoBxI3iCVGNfGSopIz8/Zb1fBQnaSybc6bMrvoXqDssM8cg/R3i3MfGUbrioFmyxsFufYQgGEcw1fSWhhkqto1RRGUFLCNtZFX7F2GmoFwXOWiC0r5xNDC8VHAsFamVMU9g0RJYh90igvLs7nzCZ8r2FbRMWfvrKvakGSqnf4155uNlrOWM5spS3BshR/l/YGtwj5lJLIPs0F+HMqzgBioruOkqN2HRFW0+2Fa+xcrxrXZryvna2avBLfjkMK7UH5Fcgh1JH0+bdDKA65SauhgWz9ycLrZ3ANARLsUKYRnkT02+56+efcsBxGrJyEEie6CNMjxDWDKX3FO+jPbzvRSNqLkaOeZJ1XgPIJ1S8S87j/+JSvB+VU5hXt4XvOB/asBu0A0YKdQTtsJciGYNRmPc6rMt1CSqY6ceV/wcTEhSTE+NwNQgfgxrcNn1VxSEi6TIl6HBqFVd+8i5HY6uNsL+x5DLv/v2GVR7DEY0JfGk1UBo/21e6D7N6h/81QsWq7ubh8rsuF2TGQYGLFq/6r+xel0AJDUEdxOmpaOh9DPPagVhgVyelWnHBBUEhjYRrtWepc7RokeWFsrozjBbf6cX0uceXQIs3uUnxbCwLHOEZJj5NyIAryUXOH0LS3T7nbsvuHJtg/aV45TXfUTt9pAFaMmD02JjZ4yByJsNW+tQSLUoZi/1U9KPsu4STTMEJW7sn6bwnUprVM+Zh9Ko/uRuSHlruPCKyJPbjGk6Yhviqfz5F+cNL8AR6ecEh0DnOFcu+hN4VGEh82NDd8/rGSaOL5VV8R4Nnt4dfxEJCzvSCa3y3HEPILYwp9o7PvqCgTMKfPJ9zWjGf8eDw9wYCloa58UCf6A3R6U36+1LdkuxzpGFf910wRSdJNEoUkFl/DL/B9cEVx7B96mM/Ejnrn6ss4e3LI/VO/jaOBagWXlbNLKox7edTMB+myjG4fShTCRvJKmi7DJaHlzWx0oc3FM6rfylaKeByOv6wZNf4E1x0e76dVou8xwkdoqvm1DjP468bx6l2IgRmzx+sW6z+CnwB94/Kr2G74OTQ2OCa0/beQrU6WsmyxEUOt8u7nj3+TSwtppNT/TWNf4bTMGmtp9m8e6wk+RSNnKEW97i8Dsfbb32yDKgkT3FkT9P6K8dpaMHAm1X/IQyykiU06hwbJARstUBgGX8CK80oaVIp29TCEOl1uy13N4Wn9a9enkg3VbQ1bbPgwn7+HLUMbA8uFLjrfQRD0PVhc+DPIz5hWNsNOFcijYQR32JLe8hFdbEdGplqaKr+YAsPVLaW+Dgzm3gcZVdyxeNzjjH4daTKriEC/f3F8vb4Gf8g1MzE1pHHHXfO79jlU/B7Gwlz+qTnXwwMR7Bou2S/wfib/QhK3swAznO3B8kycOEt5ePVQ4JoBNm8RIAoiUQPQvrrhCyCRWrLDw73v6/wc1lPh3O7W+0gSNmKkIkCH67ISTQ8V7XhNypm1k1SX2M2bgUCGHgnDkUdFs255BoUhVWEcMSDwNjuHh1S4Hk9Z59J5gBsEpRZM5dqzjUUc6vXgKbwwiUxFaChS3h/1nXUMuZOjvL+kluYsCUKSp+4YGM0ThFCDIjHVyukO8JjmBEPd47ZPMVQK9AHyeAJ4M7TUqWQu2gyoz6b/Jua1JiKS+wC7dyud0HxfeHYroTWeXg8xXg9o7qW07nAsY1iAbYMRmPLQkUh06FbN2R/yu9XfuagDj1tqxXffb/eywZ78nM9XSlVX8w825oFALQn7hJ45RB6gBz6n6JDDFGxVh4EmDlIKCaabyN/LSxQlM0NFCzODn1fMxGpaqiD82AzVpkodFTGNnCUNjt+F0VoBB+kLj8jzixE8pDjToljaQs2CtITbguetzb759DiN2fkpxcY7HuIKRKi+55tc42OCpz7axBbcmR8c88GgcshzbX9qX/YzS7zFsyCzedTEHJpxGyREWIV0TJVhKkvkEwt56/TCEWgVWuyU0GHiBtkBQxa/RdU51qAJiX4lbekoL0/2CxCkwBtqMPCJ9+IdMe0N4QflmUXISfsjDNr0QELwyTzgkiud+OTrpc6mKUsUfhxs2ruBdJvOmW6MKo27WBUq5wn8yEabMbMuNe3DkSMHGQJVSstDh+XQBo4ptjNtSXgdAwomgw+qjxMmUovo16H3vo9+20gbYxW3CsXpDAwYleNqfBS/dn9FYAQOKmPXN4H8WzSuqnhnRg+ZAtiPGq2Yqk/QPN3Lubj4NkkDOUaZKF1L0dvJsYyrkHg+8GT7Cs81PjHxXZb3RaHyKjB1xNw0Y2fgbOneJgeCk/kqh5InfJ+yIviDYifvUngkFQkJ69odV77vxwWtosoVn+ZvJhsle7lWF6YPQBTh3LY2PqFYyzss+9hpPVaBcIcL1W+qM/2L7oceeUAxmbg6YfyKbe4NjeVc2XiAszvOF27CNBsa6j3pEFjq/xP+Ci4HWJL37AzKWHHGloXhonK+v2h0xNtQwr3znygPDjlVz0oHaUm3jPUxCAF04OfQzXis2RTFmZGamSIEsAN4XwgRoQsDfVot+OrfBtV9dUvPS9zQG4aMJR3lfvsXIVp4ZdIrnSm9yeP/WpzXR0rDRdTi67D1btX/uXtYKWDrlfXvRENbB5vbDKMlbOqPexcjtcSrft+tioQIi90ru2xz+bPfG208JkPTVvjQSHwu8/ucS1czu5U4OoG30XXiZe3IOHd5ZBRCiBjywE9kiY/RJHAeSplU/upITJfkB4ByvnGr+wd+xfEGFB3y8ei5KcG3R3Es3hI3o13acoWyaMERvsp8Hx0z4sOc63HJWZ3OumVy2i/DIVgNbqaWsPN0uT0+6FojC62rJL5RNq90ZTQh4rwtN0TEr3+dlG8OiIYUUFtoe18jbad/uuC7FQgGits2wuGwqUbI3GpFQ2jn9ahcaf+ikqKBMFSiQ/GJmSzN4arOWPMPtlKTMDjFbRf6azLFxVEzyQpwf6cLTFC60ynVCfLMRHuht7TcK+estYHuNWkq61y7/jdiNrZhXy3c9rct6dZQUaJk8i8LO/HniIeGH6AUo2qfw0/8qmTyK2bSXu2qgsgDdXa8edArgPbbR/9JHKPHTRfuf6j7uss1pbcrBiF7BSkQPzE6JCXvdkNhSElIT6LcQXwTkQSr+14uZP3GtWpeTQy3tY5y32E/deOEAQY1iolhoS4y2kBEtD6tlcCNSrzrDRdYg00CfHiRuq4vmkKn6/KyFm7z6cbysmnS9MYbswhVUTN2pN5pbDv4TxxbQZkQpW5s9TtEaJvuU8ATUd0rovh6OyjcMVCCMtdtDVvo0rRTyOxYAykHP0plkZcNeiBHCtA2zoYBXIGwYEcvVvJ/DCT0Jz+5FHF2w8BZCLB3PFriPOJ1d5TusGOmtxBCfyyfnyFUBbbivZdYbEmo7ZHurzGQ09KnFF15rWJ/caXYnqG5Lh1E1hVjdgBPa0cwGfJTjoGHdCrVND+1AWLol97Wmf7jQ1iHmbmMKUaHaSJNvQFJTx1FbY+3OEMEkwFoUQcOBrKOCO51Mu/TnkEyVBYoNjCRJST2rp1wYEN1/hFkZFs9L1mqi8q4Mm/UHXarGziEjjeDupBFlcBMsVt7GVhJbfSDJGbyWLdtdt1J3I2MehPY4Pku9jHNJOd7Iw3WYBQ/7BW1rOYeDrBFLR6UCksMUf6Cp96HrFZ/MVOofvOVLHE4m4e3XqCLjapOKFY8qVGmiWG4I68Y2FtCrb3pLT1Nt7r5MndfVsoU5/XA8wgI/IIpIUgHpzsdFzSUXaX9UfPGdTdHzdnBmFFP9WgSJekQMIhL3NAAvN4nNqiUdj7bRd6MrdZPaue249ED7HPmTy4CvluzlgxDyBZEyAD6kWv7DeVXp81oDz8F5SuCstDxmD4VD8PRqaDmrJFtlyHaNBHaIZWE5o8YFDpcw3gd2amfAKSRLDu+0q9XMXa6LebIJhBdItQccc5Mxt3y82YSRcifLRo/nmUTGoXb2y5bYD40omnzeNRnm5xeO7ECNX29BjIGkgkagh7lENUn4HrcfzBN9aczXaC3bpm3gjh7XzY9LeLQ0PhbWQdk9sx2YnqsciYzcvl6CwO0AAAA==" alt="Сергей Косов" loading="lazy" decoding="async" width="720" height="900">
+
+<h2 class="font-head font-extrabold">Сергей Косов</h2>
+<div class="credentials"><span>Советник ЗАО «Альфа-Банк» (Беларусь)</span> <span>Руководитель проекта «HR-коучинг»</span></div>
+<p class="mt-4">С 2013 года работаю в Альфа-Банке. Прошёл путь от заместителя директора HR-департамента до его руководителя. С апреля 2020 года занимаю должность советника банка.</p>
+<p class="mt-3">Консультирую собственников бизнеса и руководителей, провожу семинары по управлению командами, мотивации и делегированию.</p>
+<p class="mt-3">Учился в Белорусском государственном экономическом университете. Сертифицированный коуч ICU. Пять лет работал в консалтинге.</p>
+<div class="facts"><div><b><span data-number="30">30</span></b>лет руководящей работы</div><div><b><span data-number="450">450</span>+</b>консультаций первых лиц компаний</div></div>
+</section>
+<section class="px-5 pb-10 "><div class="eyebrow">Профессиональный путь</div><h2 class="font-head font-extrabold text-[29px] leading-tight">Карьера</h2><div class="panel history"><details><summary><span><b>С апреля 2020 года<br>по настоящее время</b>Советник Альфа‑Банка</span><i data-lucide="chevron-down"></i></summary><div>Руковожу проектом «HR-коучинг». Консультирую собственников и руководителей по вопросам управления персоналом.</div></details><details><summary><span><b>Июль&nbsp;2018&nbsp;— апрель&nbsp;2020</b>Директор департамента&nbsp;HR</span><i data-lucide="chevron-down"></i></summary><div>Возглавлял департамент по управлению персоналом Альфа-Банка в Беларуси.</div></details><details><summary><span><b>Май&nbsp;2013&nbsp;— июнь&nbsp;2018</b>Заместитель директора департамента&nbsp;HR</span><i data-lucide="chevron-down"></i></summary><div>В Альфа-Банке также возглавлял управление кадрового администрирования.</div></details><details><summary><span><b>Март&nbsp;2010&nbsp;— июль&nbsp;2013</b>Управление персоналом</span><i data-lucide="chevron-down"></i></summary><div>Занимался управлением персоналом в Белросбанке.</div></details></div></section>
+<section class="px-5 pb-10 "><div class="eyebrow">Консультация</div><h2 class="font-head font-extrabold text-[29px] leading-tight">HR-коучинг для бизнеса</h2><div class="panel info"><div><i data-lucide="users"></i><div><strong>Для кого</strong><p>Для собственников бизнеса, руководителей подразделений и HR‑специалистов.</p></div></div><div><i data-lucide="message-circle"></i><div><strong>Как проходит</strong><p>Вы описываете задачу. Вместе сравниваем варианты и выбираем подходящий для вашей команды.</p></div></div><div><i data-lucide="target"></i><div><strong>Что вы получите</strong><p>Рекомендации по вашей ситуации и ориентиры для оценки результата.</p></div></div></div></section>
+<div class="px-5 quick-contact"><div class="hero-actions">
+      <button onclick="scrollToQuiz()" class="tap hero-primary">Пройти тест <span>· 3 вопроса</span><i data-lucide="arrow-right"></i></button>
+      <button data-sergey-contact="true" class="tap hero-secondary"><i data-lucide="message-circle"></i>Написать мне</button>
+    </div></div>
+<!-- QUIZ -->
+<section id="quiz" class="px-5 pb-10">
+  <div class="eyebrow">ТЕСТ</div>
+  <h2 class="font-head font-extrabold text-[29px] leading-tight">Вы контролируете или управляете?</h2>
+  <p class="text-[17px] text-muted mt-2">Ответьте на три вопроса и получите персональную рекомендацию</p>
+  <div id="quizBox" class="mt-5 bg-surface rounded-3xl p-5 min-h-[340px]"><div class="text-muted text-[17px]">Загружаю тест… Если он не появился, нажмите «Связаться» — отвечу на вопросы лично.</div></div>
+</section>
+<!-- TOPICS -->
+<section class="pb-10">
+  <div class="px-5 mb-4"><div class="eyebrow">НАПРАВЛЕНИЯ HR</div>
+  <h2 class="font-head font-extrabold text-[29px] leading-tight">Задачи руководителя</h2>
+  <p class="text-[17px] text-muted mt-2">Нажмите на карточку, чтобы узнать, что разберём на консультации и какой результат вы получите</p></div>
+  <div id="topicTrack" class="snap" style="touch-action:pan-x pan-y">
+  <div class="flip w-[82%]" style="flex:0 0 82%;min-width:82%"><div class="flip-in">
+   <div class="face front"><div class="front-poster-top"><span class="front-poster-kicker"><b>HR</b> МОТИВАЦИЯ</span></div><div class="front-poster-icon"><i data-lucide="chart-column-increasing" class="w-10 h-10"></i></div>
+    <div class="mt-auto"><div class="font-head font-extrabold text-[23px] leading-tight">Мотивация за результат</div><p class="text-[17px] text-muted mt-2 leading-snug">Премии выплачиваете регулярно, но результаты не меняются?</p>
+    <button type="button" class="turn-card"><i data-lucide="rotate-3d"></i>Перевернуть</button></div></div>
+   <div class="face back"><div class="text-[14px] text-white/75 font-semibold mb-2">РАЗБЕРЁМ</div>
+    <ul class="space-y-2 text-[17px] leading-snug"><li class="flex gap-2"><span>—</span><span>Материальная и нематериальная мотивация</span></li><li class="flex gap-2"><span>—</span><span>KPI, которые понятны людям</span></li><li class="flex gap-2"><span>—</span><span>Матрица мотивации по ролям</span></li></ul>
+    <div class="mt-4 text-[14px] text-white/75 font-semibold">ПОЛУЧИТЕ</div><div class="text-[17px] font-semibold leading-snug">Ориентиры для выбора показателей премирования.</div>
+    <button class="fbtn tap mt-auto w-full bg-white text-pri rounded-xl py-3 font-semibold text-[17px]" data-id="topic-motivation" data-sergey-contact="true">Обсудить эту тему</button></div>
+  </div></div>
+  <div class="flip w-[82%]" style="flex:0 0 82%;min-width:82%"><div class="flip-in">
+   <div class="face front"><div class="front-poster-top"><span class="front-poster-kicker"><b>HR</b> ОПЛАТА</span></div><div class="front-poster-icon"><i data-lucide="wallet" class="w-10 h-10"></i></div>
+    <div class="mt-auto"><div class="font-head font-extrabold text-[23px] leading-tight">Справедливая оплата труда</div><p class="text-[17px] text-muted mt-2 leading-snug">Как объяснить, почему у коллег на одной должности разные оклады?</p>
+    <button type="button" class="turn-card"><i data-lucide="rotate-3d"></i>Перевернуть</button></div></div>
+   <div class="face back"><div class="text-[14px] text-white/75 font-semibold mb-2">РАЗБЕРЁМ</div>
+    <ul class="space-y-2 text-[17px] leading-snug"><li class="flex gap-2"><span>—</span><span>Как рассчитывать оклады</span></li><li class="flex gap-2"><span>—</span><span>Как задать диапазон окладов</span></li><li class="flex gap-2"><span>—</span><span>Как объяснить разницу в оплате</span></li></ul>
+    <div class="mt-4 text-[14px] text-white/75 font-semibold">ПОЛУЧИТЕ</div><div class="text-[17px] font-semibold leading-snug">Аргументы для разговора о разнице в окладах.</div>
+    <button class="fbtn tap mt-auto w-full bg-white text-pri rounded-xl py-3 font-semibold text-[17px]" data-id="topic-pay" data-sergey-contact="true">Обсудить эту тему</button></div>
+  </div></div>
+  <div class="flip w-[82%]" style="flex:0 0 82%;min-width:82%"><div class="flip-in">
+   <div class="face front"><div class="front-poster-top"><span class="front-poster-kicker"><b>HR</b> КОМАНДА</span></div><div class="front-poster-icon"><i data-lucide="user-round-x" class="w-10 h-10"></i></div>
+    <div class="mt-auto"><div class="font-head font-extrabold text-[23px] leading-tight">Уход сотрудника</div><p class="text-[17px] text-muted mt-2 leading-snug">Сотрудник уходит. Кто примет его дела и сохранит договорённости с клиентами?</p>
+    <button type="button" class="turn-card"><i data-lucide="rotate-3d"></i>Перевернуть</button></div></div>
+   <div class="face back"><div class="text-[14px] text-white/75 font-semibold mb-2">РАЗБЕРЁМ</div>
+    <ul class="space-y-2 text-[17px] leading-snug"><li class="flex gap-2"><span>—</span><span>Почему сотрудники уходят</span></li><li class="flex gap-2"><span>—</span><span>Как провести разговор об уходе</span></li><li class="flex gap-2"><span>—</span><span>Что сделать до и после ухода</span></li></ul>
+    <div class="mt-4 text-[14px] text-white/75 font-semibold">ПОЛУЧИТЕ</div><div class="text-[17px] font-semibold leading-snug">Рекомендации по передаче дел и работе с клиентами.</div>
+    <button class="fbtn tap mt-auto w-full bg-white text-pri rounded-xl py-3 font-semibold text-[17px]" data-id="topic-dismissal" data-sergey-contact="true">Обсудить эту тему</button></div>
+  </div></div>
+  <div class="flip w-[82%]" style="flex:0 0 82%;min-width:82%"><div class="flip-in">
+   <div class="face front"><div class="front-poster-top"><span class="front-poster-kicker"><b>HR</b> ПРОЦЕССЫ</span></div><div class="front-poster-icon"><i data-lucide="workflow" class="w-10 h-10"></i></div>
+    <div class="mt-auto"><div class="font-head font-extrabold text-[23px] leading-tight">Контроль выполнения задач</div><p class="text-[17px] text-muted mt-2 leading-snug">Без ваших напоминаний задачи останавливаются?</p>
+    <button type="button" class="turn-card"><i data-lucide="rotate-3d"></i>Перевернуть</button></div></div>
+   <div class="face back"><div class="text-[14px] text-white/75 font-semibold mb-2">РАЗБЕРЁМ</div>
+    <ul class="space-y-2 text-[17px] leading-snug"><li class="flex gap-2"><span>—</span><span>Контролировать людей или управлять процессами</span></li><li class="flex gap-2"><span>—</span><span>Когда проверять ход работы</span></li><li class="flex gap-2"><span>—</span><span>Как оценивать результат</span></li></ul>
+    <div class="mt-4 text-[14px] text-white/75 font-semibold">ПОЛУЧИТЕ</div><div class="text-[17px] font-semibold leading-snug">Ориентиры для выбора контрольных точек в работе.</div>
+    <button class="fbtn tap mt-auto w-full bg-white text-pri rounded-xl py-3 font-semibold text-[17px]" data-id="topic-control" data-sergey-contact="true">Обсудить эту тему</button></div>
+  </div></div>
+  <div class="flip w-[82%]" style="flex:0 0 82%;min-width:82%"><div class="flip-in">
+   <div class="face front"><div class="front-poster-top"><span class="front-poster-kicker"><b>HR</b> ДЕЛЕГИРОВАНИЕ</span></div><div class="front-poster-icon"><i data-lucide="users" class="w-10 h-10"></i></div>
+    <div class="mt-auto"><div class="font-head font-extrabold text-[23px] leading-tight">Делегирование решений</div><p class="text-[17px] text-muted mt-2 leading-snug">Вы передали задачу, но каждое решение всё ещё согласуют с вами?</p>
+    <button type="button" class="turn-card"><i data-lucide="rotate-3d"></i>Перевернуть</button></div></div>
+   <div class="face back"><div class="text-[14px] text-white/75 font-semibold mb-2">РАЗБЕРЁМ</div>
+    <ul class="space-y-2 text-[17px] leading-snug"><li class="flex gap-2"><span>—</span><span>Что и как делегировать</span></li><li class="flex gap-2"><span>—</span><span>Зоны ответственности и полномочия</span></li><li class="flex gap-2"><span>—</span><span>Как оценить результат работы</span></li></ul>
+    <div class="mt-4 text-[14px] text-white/75 font-semibold">ПОЛУЧИТЕ</div><div class="text-[17px] font-semibold leading-snug">Критерии выбора решений, которые можно передать команде.</div>
+    <button class="fbtn tap mt-auto w-full bg-white text-pri rounded-xl py-3 font-semibold text-[17px]" data-id="topic-autonomy" data-sergey-contact="true">Обсудить эту тему</button></div>
+  </div></div>
+  <div class="flip w-[82%]" style="flex:0 0 82%;min-width:82%"><div class="flip-in">
+   <div class="face front"><div class="front-poster-top"><span class="front-poster-kicker"><b>HR</b> РАЗВИТИЕ</span></div><div class="front-poster-icon"><i data-lucide="target" class="w-10 h-10"></i></div>
+    <div class="mt-auto"><div class="font-head font-extrabold text-[23px] leading-tight">Кадровый резерв</div><p class="text-[17px] text-muted mt-2 leading-snug">Кто из вашей команды сможет возглавить новое подразделение?</p>
+    <button type="button" class="turn-card"><i data-lucide="rotate-3d"></i>Перевернуть</button></div></div>
+   <div class="face back"><div class="text-[14px] text-white/75 font-semibold mb-2">РАЗБЕРЁМ</div>
+    <ul class="space-y-2 text-[17px] leading-snug"><li class="flex gap-2"><span>—</span><span>Ключевые позиции в компании</span></li><li class="flex gap-2"><span>—</span><span>Как оценить готовность кандидата</span></li><li class="flex gap-2"><span>—</span><span>Развитие на рабочих задачах</span></li></ul>
+    <div class="mt-4 text-[14px] text-white/75 font-semibold">ПОЛУЧИТЕ</div><div class="text-[17px] font-semibold leading-snug">Критерии оценки готовности к руководящей роли.</div>
+    <button class="fbtn tap mt-auto w-full bg-white text-pri rounded-xl py-3 font-semibold text-[17px]" data-id="topic-abc" data-sergey-contact="true">Обсудить эту тему</button></div>
+  </div></div>
+  <div class="w-2 flex-none"></div>
+</div>
+  <div class="px-5 mt-4 flex items-center justify-between">
+    <div id="topicDots" class="flex items-center gap-2"></div>
+    <div class="flex items-center gap-2">
+      <span id="topicCount" class="text-[17px] text-muted mr-1 tabular-nums"></span>
+      <button id="topicPrev" class="tap w-12 h-12 rounded-full border border-line bg-white flex items-center justify-center" aria-label="Назад"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+      <button id="topicNext" class="tap w-12 h-12 rounded-full bg-pri text-white flex items-center justify-center" aria-label="Вперёд"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+    </div>
+  </div>
+</section>
+
+<section class="px-5 pb-10 shows"><header class="showTitle"><svg class="facets" viewBox="0 0 160 144" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="facetRed" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#b20012"/><stop offset=".63" stop-color="#ec1820"/><stop offset="1" stop-color="#ff4432"/></linearGradient>
+<linearGradient id="facetShade" x1="0" y1="0" x2=".8" y2=".7"><stop stop-color="#202023"/><stop offset="1" stop-color="#08080a"/></linearGradient></defs>
+<path d="M0 0H160V144H86Z" fill="url(#facetShade)"/>
+<path d="M19 144L58 78H107L146 144Z" fill="#a70c17"/>
+<path d="M121 -4H166V150H92L62 95Z" fill="url(#facetRed)" stroke="#140b0b" stroke-width="4"/>
+<path d="M110 0L53 95L82 144" fill="none" stroke="#ff4034" stroke-width="1.5"/>
+<path d="M160 49L102 144H160Z" fill="#8b0012" opacity=".45"/>
+</svg><div class="eyebrow">Выступления</div><h2 class="font-head font-extrabold text-[29px] leading-tight">Семинары<br>и встречи</h2></header><details class="event-info"><summary><span class="eventTopic"><strong>Автономия команды и мотивация за результат</strong><small class="meeting-meta"><span>Гомель</span> <span>15&nbsp;декабря&nbsp;2026</span></small></span><i data-lucide="chevron-down"></i></summary><p>Как разделить полномочия и поддержать сотрудника, когда он столкнулся с трудностями, сохранив за ним ответственность за решение.</p></details><details class="event-info"><summary><span class="eventTopic"><strong>Управленческие навыки и лидерство</strong><small>24–25&nbsp;ноября&nbsp;2026</small></span><i data-lucide="chevron-down"></i></summary><p>Тренинг для руководителей и кадрового резерва под эгидой Ассоциации белорусских банков.</p></details><details class="event-info"><summary><span class="eventTopic"><strong>Формула согласия. Как бизнесу и сотруднику договориться</strong><small class="meeting-meta"><span>Минск</span> <span>6&nbsp;октября&nbsp;2026</span></small></span><i data-lucide="chevron-down"></i></summary><p>Разбор конфликтных ситуаций с двух сторон. Что важно учесть работодателю и как понять позицию сотрудника.</p></details><div id="pastTalks" hidden><details class="event-info"><summary><span class="eventTopic"><strong>Контролировать сотрудников или управлять процессами?</strong><small class="meeting-meta"><span>Минск</span> <span>26&nbsp;августа&nbsp;2026</span></small></span><i data-lucide="chevron-down"></i></summary><p>Как договориться о критериях результата и выбрать этапы, на которых руководителю важно подключиться.</p></details><details class="event-info"><summary><span class="eventTopic"><strong>Делегирование как основа бизнеса</strong><small class="meeting-meta"><span>Минск</span> <span>28&nbsp;июля&nbsp;2026</span></small></span><i data-lucide="chevron-down"></i></summary><p>Какие решения передать команде и как определить границы самостоятельности сотрудников.</p></details><details class="event-info"><summary><span class="eventTopic"><strong>Как вырастить лидеров и экспертов в своей компании</strong><small class="meeting-meta"><span>Минск</span> <span>16&nbsp;июня&nbsp;2026</span></small></span><i data-lucide="chevron-down"></i></summary><p>Как выбрать ключевые позиции, оценить потенциал сотрудников и подобрать задачи для их развития.</p></details></div><button id="toggleTalks" aria-controls="pastTalks" aria-expanded="false" type="button">Показать ещё 3 темы</button></section><section class="px-5 pb-10 materials"><div class="eyebrow">Для руководителей</div><h2 class="font-head font-extrabold text-[29px] leading-tight">Материалы и анонсы</h2><a class="tile " data-sergey-external="true" href="https://www.youtube.com/playlist?list=PLZ6cBY6BiEAVRrz0tv02szfFiUyuHvvtp"><span class="square"><i data-lucide="play"></i></span><span><strong>Видеоуроки</strong><small>Плейлист «HR‑коучинг от Альфа Банка» на YouTube</small></span><i data-lucide="chevron-right"></i></a><a class="tile dark" data-sergey-external="true" href="https://www.client-club.by/education/"><span class="square"><i data-lucide="file-text"></i></span><span><strong>Статьи</strong><small>Публикации о бизнесе на сайте Клуба клиентов</small></span><i data-lucide="chevron-right"></i></a><a class="tile calendar" data-sergey-external="true" href="https://www.client-club.by/events/"><span class="square"><i data-lucide="calendar-days"></i></span><span><strong>Календарь мероприятий</strong><small>Афиша Клуба клиентов Альфа Банка и регистрация</small></span><i data-lucide="chevron-right"></i></a><a class="tile social" data-sergey-external="true" href="https://www.instagram.com/kosov9772/"><span class="square"><span class="ig-glyph" aria-hidden="true"></span></span><span><strong>Instagram</strong><small><span class="ig-description">Анонсы и выступления</span><span class="ig-address">@kosov9772</span></small></span><i data-lucide="chevron-right"></i></a></section><!-- FAQ -->
+<section class="px-5 pb-10">
+  <div class="eyebrow">ВОПРОСЫ И ОТВЕТЫ</div>
+  <h2 class="font-head font-extrabold text-[29px] leading-tight">Что обычно спрашивают</h2>
+  <p class="text-[17px] text-muted mt-2 mb-4">Нажмите, чтобы увидеть ответ</p>
+  <div id="faq" class="space-y-3"><div class="bg-surface overflow-hidden"><button type="button" class="tap w-full flex items-center gap-3 p-4 text-left" aria-expanded="false" aria-controls="ans0"><span class="w-8 h-8 rounded-full bg-pri text-white flex-none flex items-center justify-center font-bold">?</span><span class="flex-1 font-semibold leading-snug">С какими задачами можно обратиться?</span><span class="w-8 h-8 rounded-full border border-line flex-none flex items-center justify-center"><i data-lucide="chevron-down" class="chev w-4 h-4"></i></span></button><div class="acc" id="ans0"><div><p class="px-4 pb-4 text-[17px]">Оплата труда и мотивация, делегирование, управление командой, развитие сотрудников и организация работы HR-службы.</p></div></div></div><div class="bg-surface overflow-hidden"><button type="button" class="tap w-full flex items-center gap-3 p-4 text-left" aria-expanded="false" aria-controls="ans1"><span class="w-8 h-8 rounded-full bg-pri text-white flex-none flex items-center justify-center font-bold">?</span><span class="flex-1 font-semibold leading-snug">Для кого консультация?</span><span class="w-8 h-8 rounded-full border border-line flex-none flex items-center justify-center"><i data-lucide="chevron-down" class="chev w-4 h-4"></i></span></button><div class="acc" id="ans1"><div><p class="px-4 pb-4 text-[17px]">Для собственников бизнеса, руководителей подразделений и HR‑специалистов.</p></div></div></div><div class="bg-surface overflow-hidden"><button type="button" class="tap w-full flex items-center gap-3 p-4 text-left" aria-expanded="false" aria-controls="ans2"><span class="w-8 h-8 rounded-full bg-pri text-white flex-none flex items-center justify-center font-bold">?</span><span class="flex-1 font-semibold leading-snug">Как проходит консультация?</span><span class="w-8 h-8 rounded-full border border-line flex-none flex items-center justify-center"><i data-lucide="chevron-down" class="chev w-4 h-4"></i></span></button><div class="acc" id="ans2"><div><p class="px-4 pb-4 text-[17px]">Вы рассказываете о задаче и о том, что уже пробовали. Вместе разбираем возможные причины и сравниваем варианты действий.</p></div></div></div><div class="bg-surface overflow-hidden"><button type="button" class="tap w-full flex items-center gap-3 p-4 text-left" aria-expanded="false" aria-controls="ans3"><span class="w-8 h-8 rounded-full bg-pri text-white flex-none flex items-center justify-center font-bold">?</span><span class="flex-1 font-semibold leading-snug">Что подготовить к разговору?</span><span class="w-8 h-8 rounded-full border border-line flex-none flex items-center justify-center"><i data-lucide="chevron-down" class="chev w-4 h-4"></i></span></button><div class="acc" id="ans3"><div><p class="px-4 pb-4 text-[17px]">Выберите один пример из практики. Коротко опишите, что произошло и какой результат вы хотите получить.</p></div></div></div><div class="bg-surface overflow-hidden"><button type="button" class="tap w-full flex items-center gap-3 p-4 text-left" aria-expanded="false" aria-controls="ans4"><span class="w-8 h-8 rounded-full bg-pri text-white flex-none flex items-center justify-center font-bold">?</span><span class="flex-1 font-semibold leading-snug">Как попасть на семинар?</span><span class="w-8 h-8 rounded-full border border-line flex-none flex items-center justify-center"><i data-lucide="chevron-down" class="chev w-4 h-4"></i></span></button><div class="acc" id="ans4"><div><p class="px-4 pb-4 text-[17px]">Выберите встречу в календаре Клуба клиентов. В описании указаны условия участия и порядок регистрации.<a data-sergey-external="true" href="https://www.client-club.by/events/">Открыть календарь мероприятий</a></p></div></div></div></div></section>
+<!-- CONTACT CTA: one final route to the form -->
+<div class="mx-4 mt-6 mb-8">
+  <button type="button" id="openLeadForm" class="tap w-full bg-pri text-white rounded-2xl py-4 font-semibold text-[18px] shadow-lg flex items-center justify-center gap-2"><i data-lucide="send" class="w-5 h-5"></i>Связаться со мной</button>
+  <p id="contactNote" class="text-[16px] text-muted text-center" role="status" hidden></p>
+</div>
+
+</div><!-- /#appScroll -->
+
+<!-- SHEET -->
+<div id="ov" class="fixed inset-0 z-50 bg-black/50 hidden" onclick="closeLead()"></div>
+<div id="sheet" class="sheet fixed bottom-0 inset-x-0 z-50 bg-canvas rounded-t-3xl p-5 max-h-[92vh] overflow-y-auto" style="padding-bottom:max(20px,env(safe-area-inset-bottom))">
+  <div class="w-10 h-1 rounded-full bg-line mx-auto mb-4"></div>
+  <div id="formWrap">
+    <div class="flex items-center justify-between gap-3"><h3 class="font-head font-extrabold text-2xl form-title">Напишите мне</h3><button type="button" onclick="closeLead()" aria-label="Закрыть форму" class="tap form-close" title="Закрыть">×</button></div>
+    <p class="text-[17px] text-muted mt-1">Опишите задачу в паре строк</p>
+    <form id="leadForm" class="mt-4 space-y-3">
+      <input class="field" name="name" autocomplete="name" aria-label="Ваше имя" placeholder="Ваше имя" pattern=".*\S.*" maxlength="100" required>
+      <input class="field" name="contact" type="text" autocapitalize="off" spellcheck="false" aria-label="Telegram или телефон (по желанию)" placeholder="Telegram или телефон" maxlength="100">
+      <select class="field" name="topic" id="topicSel"><option value="">Тема (по желанию)</option><option value="topic-motivation">Мотивация за результат</option><option value="topic-pay">Справедливая оплата труда</option><option value="topic-dismissal">Уход сотрудника</option><option value="topic-control">Контроль выполнения задач</option><option value="topic-autonomy">Делегирование решений</option><option value="topic-abc">Кадровый резерв</option></select>
+      <select class="field" name="client">
+        <option value="">Ваша роль (по желанию)</option>
+        <option value="Собственник бизнеса">Собственник бизнеса</option>
+        <option value="Руководитель">Руководитель</option>
+        <option value="HR-специалист">HR-специалист</option>
+        <option value="Другое">Другое</option>
+      </select>
+      <input type="hidden" name="score" id="scoreField">
+      <textarea class="field" name="comment" rows="3" placeholder="Коротко о ситуации" maxlength="800"></textarea>
+      <button type="submit" class="tap w-full bg-pri text-white rounded-2xl py-4 font-semibold text-[18px]">Перейти в Telegram</button>
+      <p class="form-help">Проверьте сообщение и отправьте его в чате</p>
+      <p id="formNote" class="text-[16px] text-muted" role="status" hidden></p>
+    </form>
+  </div>
+</div>
+
+<script>
+const TOPICS=[
+ {id:'topic-motivation',t:'Мотивация за результат',pain:'Премии выплачиваете регулярно, но результаты не меняются?',d:'Материальная и нематериальная мотивация, KPI, матрица мотивации.',see:['Материальная и нематериальная мотивация','KPI, которые понятны людям','Матрица мотивации по ролям'],get:'Ориентиры для выбора показателей премирования.'},
+ {id:'topic-pay',t:'Справедливая оплата труда',pain:'Как объяснить, почему у коллег на одной должности разные оклады?',d:'Какие различия в обязанностях, квалификации и ответственности объясняют разницу в окладах?',see:['Как рассчитывать оклады','Как задать диапазон окладов','Как объяснить разницу в оплате'],get:'Аргументы для разговора о разнице в окладах.'},
+ {id:'topic-dismissal',t:'Уход сотрудника',pain:'Сотрудник уходит. Кто примет его дела и сохранит договорённости с клиентами?',d:'Кто примет дела сотрудника и проверит, что ни одна договорённость с клиентами не потеряна?',see:['Почему сотрудники уходят','Как провести разговор об уходе','Что сделать до и после ухода'],get:'Рекомендации по передаче дел и работе с клиентами.'},
+ {id:'topic-control',t:'Контроль выполнения задач',pain:'Без ваших напоминаний задачи останавливаются?',d:'По каким признакам вы и сотрудник поймёте, что задача выполнена хорошо?',see:['Контролировать людей или управлять процессами','Когда проверять ход работы','Как оценивать результат'],get:'Ориентиры для выбора контрольных точек в работе.'},
+ {id:'topic-autonomy',t:'Делегирование решений',pain:'Вы передали задачу, но каждое решение всё ещё согласуют с вами?',d:'Какие решения команда уже готова принимать самостоятельно и когда потребуется ваше участие?',see:['Что и как делегировать','Зоны ответственности и полномочия','Как оценить результат работы'],get:'Критерии выбора решений, которые можно передать команде.'},
+ {id:'topic-abc',t:'Кадровый резерв',pain:'Кто из вашей команды сможет возглавить новое подразделение?',d:'Как оценить готовность кандидата для собственника: штат, оплата, развитие талантов.',see:['Ключевые позиции в компании','Как оценить готовность кандидата','Развитие на рабочих задачах'],get:'Критерии оценки готовности к руководящей роли.'}
+];
+const $=s=>document.querySelector(s);
+
+// Personalization: read only the Bridge-provided visitor data, including delayed updates.
+// An empty callback must never replace a name that the Bridge has already supplied.
+function timeGreeting(){
+ const h=new Date().getHours();
+ return h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер';
+}
+const visitorState={first:'',photo:''};
+let visitorBridgeSubscription=null,visitorLastUpdate=null;
+function firstNonEmptyString(...values){return values.find(v=>typeof v==='string'&&v.trim())?.trim()||''}
+function readVisitor(payload){
+ if(!payload||typeof payload!=='object')return null;
+ const user=payload.user&&typeof payload.user==='object'?payload.user:payload.data&&typeof payload.data==='object'?(payload.data.user||payload.data):payload;
+ if(!user||typeof user!=='object')return null;
+ const first=firstNonEmptyString(user.first_name,user.firstName,user.firstname,user.displayName,user.display_name,user.name,user.telegram?.first_name,user.profile?.firstName).split(/\s+/)[0];
+ const photo=firstNonEmptyString(user.photoURL,user.photo_url,user.photoUrl,user.avatar);
+ return {first,photo:/^https:\/\//i.test(photo)?photo:''};
+}
+function applyGreeting(payload){
+ const info=readVisitor(payload);
+ if(info){if(info.first)visitorState.first=info.first;if(info.photo)visitorState.photo=info.photo;}
+ const greeting=$('#userGreeting'),initial=$('#userAvatarInitial'),placeholder=$('#userAvatarPlaceholder'),photo=$('#userAvatar');
+ const first=visitorState.first;
+ if(greeting)greeting.textContent=first?timeGreeting()+', '+first+'!':timeGreeting()+'!';
+ if(initial){initial.hidden=!first;initial.textContent=first?Array.from(first)[0].toLocaleUpperCase('ru-RU'):'';}
+ if(placeholder)placeholder.hidden=!!first;
+ if(photo&&visitorState.photo&&photo.getAttribute('src')!==visitorState.photo){
+  photo.hidden=true;photo.onload=()=>{photo.hidden=false};photo.onerror=()=>{photo.hidden=true};photo.src=visitorState.photo;
+ }
+}
+function refreshVisitorGreeting(update){
+ const bridge=window.notibot;
+ // Read the early event, published init object and live SDK independently.
+ // Remember a non-empty callback so a late empty update cannot erase personalization.
+ const fresh=readVisitor(update);
+ if(fresh&&(fresh.first||fresh.photo))visitorLastUpdate={first_name:fresh.first||visitorState.first,photoURL:fresh.photo||visitorState.photo};
+ const merged={first:'',photo:''};
+ for(const source of [window.Telegram?.WebApp?.initDataUnsafe?.user,window.sergeyNotibotInit,window.notibotInitData,bridge&&bridge.user,visitorLastUpdate]){
+  const data=readVisitor(source);if(data){if(data.first)merged.first=data.first;if(data.photo)merged.photo=data.photo;}
+ }
+ applyGreeting({first_name:merged.first,photoURL:merged.photo});
+ if(bridge&&bridge!==visitorBridgeSubscription&&typeof bridge.onUpdate==='function'){
+  visitorBridgeSubscription=bridge;
+  try{bridge.onUpdate(function(user,app){refreshVisitorGreeting(user)})}catch(e){visitorBridgeSubscription=null;}
+ }
+}
+setInterval(()=>{if(!document.hidden)refreshVisitorGreeting()},60000);
+const hap=()=>{try{if(window.notibot&&typeof window.notibot.hapticImpact==='function')window.notibot.hapticImpact('light')}catch(e){}};
+refreshVisitorGreeting();
+[150,400,900,1800,3500,7000].forEach(delay=>setTimeout(refreshVisitorGreeting,delay));
+window.addEventListener('load',()=>refreshVisitorGreeting(),{once:true});
+window.addEventListener('focus',()=>refreshVisitorGreeting());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVisitorGreeting()});
+
+
+document.querySelectorAll('.flip').forEach(f=>f.addEventListener('click',e=>{if(e.target.closest('.fbtn'))return;hap();f.classList.toggle('on')}));
+
+document.querySelectorAll('#faq button').forEach(b=>b.onclick=()=>{const o=b.nextElementSibling.classList.toggle('open');b.setAttribute('aria-expanded',String(o));b.querySelector('.chev').style.transform=o?'rotate(180deg)':'';b.parentElement.style.borderColor=o?'#E5261B':'';hap()});
+
+
+const histPanel=document.querySelector('.history');
+histPanel.querySelectorAll('details').forEach((el,i)=>el.style.setProperty('--t',(i*300)+'ms'));
+if('IntersectionObserver' in window){
+ const watch=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){histPanel.classList.add('run');watch.disconnect()}},{threshold:.1});
+ watch.observe(histPanel);
+}
+const moreTalks=$('#toggleTalks'),pastTalks=$('#pastTalks');
+moreTalks.onclick=()=>{
+ const closing=!pastTalks.hidden;
+ pastTalks.hidden=closing;
+ moreTalks.setAttribute('aria-expanded',String(!closing));
+ moreTalks.textContent=closing?'Показать ещё 3 темы':'Свернуть список';
+ if(closing)document.querySelector('.shows').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+};
+const SERGEY_CHAT='https://t.me/MikhalychS';
+function sergeyUrl(message){return SERGEY_CHAT+'?text='+encodeURIComponent(message)}
+function contactMessage(topic,score){
+ const name=(TOPICS.find(t=>t.id===topic)||{}).t;
+ if(score!==undefined&&score!==''&&name)return 'Здравствуйте, Сергей! Мой результат теста — '+score+'%. Хочу обсудить тему «'+name+'».';
+ if(name)return 'Здравствуйте, Сергей! Хотелось бы обсудить тему «'+name+'».';
+ return 'Здравствуйте, Сергей! Хотелось бы обсудить вопрос по управлению персоналом.';
+}
+function visitLink(url,note){
+ if(note){note.hidden=true;note.textContent=''}
+ function fallback(){
+  if(!note)return;
+  note.hidden=false;note.replaceChildren();
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=url.startsWith(SERGEY_CHAT)?'Открыть Telegram · @MikhalychS':'Открыть ссылку в браузере';a.style.textDecoration='underline';
+  const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.style.marginLeft='14px';close.onclick=()=>note.hidden=true;note.append(a,close)
+ }
+ try{
+  if(window.parent!==window && typeof window.notibot?.openLink==='function'){
+   Promise.resolve(window.notibot.openLink(url)).then(ok=>{if(ok===false)fallback()}).catch(fallback);return true
+  }
+  const tg=window.Telegram?.WebApp;
+  if(tg?.initData&&tg.openLink){tg.openLink(url);return true}
+  const tab=window.open(url,'_blank');
+  if(tab){tab.opener=null;return true}
+ }catch(e){}
+ fallback();return false;
+}
+function openLead(){
+ $('#formNote').hidden=true;
+ $('#ov').classList.remove('hidden');$('#ov').classList.add('show');
+ const sh=$('#sheet');sh.classList.add('show');void sh.offsetHeight;
+ requestAnimationFrame(()=>sh.classList.add('open'));hap();
+}
+function closeLead(){
+ const sh=$('#sheet');sh.classList.remove('open');
+ setTimeout(()=>{sh.classList.remove('show');$('#ov').classList.remove('show');$('#ov').classList.add('hidden')},350);
+}
+$('#openLeadForm').onclick=openLead;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-sergey-contact],[data-sergey-external]');if(!b)return;
+ e.preventDefault();
+ visitLink(b.hasAttribute('data-sergey-external')?b.href:sergeyUrl(contactMessage(b.dataset.id,b.dataset.score)),$('#contactNote'));
+});
+$('#leadForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!e.target.reportValidity())return;
+ const d=Object.fromEntries(new FormData(e.target));
+ const title=(TOPICS.find(t=>t.id===d.topic)||{}).t;
+ const parts=['Здравствуйте, Сергей! Хочу обсудить задачу по управлению персоналом.'];
+ if(d.name.trim())parts.push('Имя: '+d.name.trim());
+ if(d.contact.trim())parts.push('Контакт для связи: '+d.contact.trim());
+ if(title)parts.push('Тема: '+title);
+ if(d.client)parts.push('Роль: '+d.client);
+ if(d.comment.trim())parts.push('Ситуация: '+d.comment.trim());
+ visitLink(sergeyUrl(parts.join('\n')),$('#formNote'));
+};
+
+function setupSlider(sel,pre){
+ const tr=$(sel),dots=$('#'+pre+'Dots');const cards=[...tr.children].filter(c=>c.offsetWidth>20);
+ dots.innerHTML=cards.map((_,i)=>`<button class="h-2 rounded-full transition-all" style="width:8px;background:#111111" data-d="${i}" aria-label="Карточка ${i+1}"></button>`).join('');
+ const st=()=>cards[1]?cards[1].offsetLeft-cards[0].offsetLeft:tr.clientWidth*.85;
+ const cur=()=>Math.max(0,Math.min(cards.length-1,Math.round(tr.scrollLeft/st())));
+ const go=i=>{i=Math.max(0,Math.min(cards.length-1,i));tr.scrollTo({left:i*st(),behavior:'smooth'});hap()};
+ const upd=()=>{const c=cur();$('#'+pre+'Count').textContent=(c+1)+' / '+cards.length;
+  dots.querySelectorAll('button').forEach((d,i)=>{d.style.width=i===c?'24px':'8px';d.style.background=i===c?'#E5261B':'#111111'});
+  $('#'+pre+'Prev').disabled=c===0;$('#'+pre+'Next').disabled=c===cards.length-1;$('#'+pre+'Prev').style.opacity=c===0?.35:1;$('#'+pre+'Next').style.opacity=c===cards.length-1?.35:1};
+ tr.addEventListener('scroll',upd,{passive:true});
+ $('#'+pre+'Prev').onclick=()=>go(cur()-1);$('#'+pre+'Next').onclick=()=>go(cur()+1);
+ dots.querySelectorAll('button').forEach(d=>d.onclick=()=>go(+d.dataset.d));
+ let dn=false,sx=0,sl=0,mv=false;
+ tr.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dn=true;mv=false;sx=e.clientX;sl=tr.scrollLeft;tr.style.scrollSnapType='none'});
+ window.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx;if(Math.abs(dx)>5)mv=true;if(mv)tr.scrollLeft=sl-dx});
+ window.addEventListener('pointerup',()=>{if(!dn)return;dn=false;tr.style.scrollSnapType='';if(mv)go(cur())});
+ tr.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=false}},true);
+ upd();
+}
+setupSlider('#topicTrack','topic');
+function fitTopics(){
+ const cards=Array.from(document.querySelectorAll('#topicTrack .flip'));
+ cards.forEach(c=>c.style.removeProperty('height'));
+ const h=Math.max(...cards.map(c=>c.offsetHeight),...cards.map(c=>c.querySelector('.back').scrollHeight+3));
+ cards.forEach(c=>c.style.setProperty('height',h+'px','important'));
+ cards.forEach(c=>{const back=c.querySelector('.back'),txt=back.children[3];back.style.setProperty('--room',Math.min(95,Math.max(0,back.clientHeight-76-txt.offsetTop-txt.offsetHeight+8))+'px')});
+}
+if(document.fonts)document.fonts.ready.then(fitTopics);
+if('ResizeObserver' in window){
+ const track=document.getElementById('topicTrack'), blocks=[...track.querySelectorAll('.front .mt-auto')];
+ const syncArt=new ResizeObserver(()=>{
+  const limit=Math.min(...blocks.map(b=>b.parentElement.clientHeight-18-b.offsetHeight));
+  if(limit>0)track.style.setProperty('--art-height',limit+'px');
+ });
+ blocks.forEach(b=>{syncArt.observe(b);syncArt.observe(b.parentElement)});
+}
+window.addEventListener('load',fitTopics);
+let previousWidth=innerWidth;
+window.addEventListener('resize',()=>{if(innerWidth!==previousWidth){previousWidth=innerWidth;requestAnimationFrame(fitTopics)}});
+const Q=[
+ {q:'Как вы проверяете результат работы?',a:['Каждый раз уточняю сам','По отчёту сотрудника','Сверяем результат с критериями']},
+ {q:'Как вы определяете размер оклада?',a:['Правил пока нет','Сравниваю с окладами коллег','По понятным для команды критериям']},
+ {q:'Что происходит, когда сотрудник увольняется?',a:['Задачи временно беру на себя','Делим задачи между коллегами','Действуем по плану замены']}
+];
+const REC=['topic-control','topic-pay','topic-dismissal'];
+let sc=[],stp=0,quizBusy=false;
+const QUIZ_CHECK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E5261B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+function questionMarkup(step,sizing=false){
+ const it=Q[step],selected=sizing?null:sc[step];
+ return `<div class="quiz-pane quiz-question"><div class="flex gap-1.5 mb-4">${Q.map((_,i)=>`<div class="h-1.5 flex-1 rounded-full ${i<=step?'bg-pri':'bg-line'}"></div>`).join('')}</div>
+ <div class="text-[16px] text-muted mb-1">Вопрос ${step+1} из ${Q.length}</div>
+ <div class="quiz-question-title font-head font-extrabold">${it.q}</div>
+ <div class="text-[16px] text-muted mb-3">Выберите один вариант</div>
+ <div class="quiz-options">${it.a.map((t,i)=>`<button type="button" class="qopt tap w-full flex items-center gap-3 text-left rounded-2xl border px-4 py-3 ${selected===i?'bg-pri text-white border-pri':'bg-white border-line'}" ${sizing?'tabindex="-1"':`data-i="${i}" aria-pressed="${selected===i}"`}><span class="quiz-dot w-6 h-6 rounded-full border-2 flex-none flex items-center justify-center ${selected===i?'bg-white border-white':'border-[#111111]'}">${selected===i?QUIZ_CHECK:''}</span><span class="flex-1 font-medium">${t}</span></button>`).join('')}</div>
+ <div class="quiz-back-space">${step>0?`<button type="button" ${sizing?'tabindex="-1"':'id="qBack"'} class="text-[17px] text-muted underline">← Назад</button>`:''}</div></div>`;
+}
+function resultMarkup(rec,sizing=false,pct=100){
+ const level=pct<40?'Много держится на вас':pct<75?'Часть задач уже решает команда':'Команда опирается на общие правила';
+ const advice={
+ 'topic-control':['Процессы вместо контроля','Выберите задачу и договоритесь с исполнителем, по каким признакам вы оба поймёте, что она выполнена.'],
+ 'topic-pay':['Принципы оплаты труда','Сравните обязанности двух коллег и определите, какие различия в их работе влияют на оклад.'],
+ 'topic-dismissal':['Передача дел','Определите, кто примет задачи уходящего сотрудника и проверит договорённости с клиентами.'],
+ 'topic-autonomy':['Делегирование решений','Обсудите, какие решения команда уже может принимать сама и когда ей нужна ваша помощь.']
+ }[rec];
+ const tp=TOPICS.find(t=>t.id===rec);
+ return `<div class="quiz-pane text-center">
+ <div class="quiz-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#111" stroke-width="10"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="#d71920" stroke-width="10" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-pct}" stroke-linecap="${pct?'round':'butt'}" transform="rotate(-90 60 60)"/></svg><b>${pct}%</b></div>
+ <div class="explain">Баллы теста · ${Math.round(6*pct/100)} из 6</div><div class="level">${level}</div>
+ <div class="start-at">С чего начать</div>
+ <div class="quiz-result-title font-head font-extrabold">${advice[0]}</div>
+ <p class="text-[17px] text-muted mt-2 leading-relaxed">${advice[1]}</p>
+ <button type="button" ${sizing?'tabindex="-1"':`data-sergey-contact="true" data-id="${rec}" data-score="${pct}"`} class="tap mt-5 w-full bg-pri text-white rounded-2xl py-4 font-semibold text-[18px]">Обсудить результат со мной</button>
+ <button type="button" ${sizing?'tabindex="-1"':'id="qRe"'} class="block mx-auto mt-4 text-[17px] text-muted underline">Пройти заново</button></div>`;
+}
+function scrollToQuiz(){
+ const scroller=$('#appScroll'),section=$('#quiz');
+ if(!scroller||!section)return;
+ const top=Math.max(0,scroller.scrollTop+section.getBoundingClientRect().top-scroller.getBoundingClientRect().top-8);
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ scroller.scrollTo({top,behavior:reduce?'auto':'smooth'});
+}
+function initQuiz(){
+ const b=$('#quizBox');
+ // The invisible grid covers all question/result heights at the actual viewport width.
+ // Inert clones contain no actionable link attributes or repeated ids.
+ const possible=Q.map((_,i)=>questionMarkup(i,true)).concat([...REC,'topic-autonomy'].flatMap(id=>[0,50,100].map(score=>resultMarkup(id,true,score))));
+ b.innerHTML=`<div id="quizSizer" aria-hidden="true" inert>${possible.join('')}</div><div id="quizView" aria-live="polite"></div>`;
+ const alignQuiz=()=>{
+  b.style.removeProperty('--titleH');b.style.removeProperty('--answerH');
+  const tallest=sel=>Math.ceil(Math.max(...Array.from(b.querySelectorAll('#quizSizer '+sel),el=>el.getBoundingClientRect().height)));
+  b.style.setProperty('--titleH',tallest('.quiz-question-title')+'px');
+  b.style.setProperty('--answerH',tallest('.qopt')+'px');
+ };
+ alignQuiz();renderQuiz();
+ if(document.fonts)document.fonts.ready.then(alignQuiz);
+ let lastWidth=0;
+ if(window.ResizeObserver)new ResizeObserver(([entry])=>{
+  const w=entry.contentRect.width;if(w!==lastWidth){lastWidth=w;alignQuiz()}
+ }).observe(b);
+}
+function markQuizSelection(view,chosen){
+ view.querySelectorAll('.qopt').forEach(el=>{
+  const active=el===chosen;
+  ['bg-pri','text-white','border-pri'].forEach(c=>el.classList.toggle(c,active));
+  ['bg-white','border-line'].forEach(c=>el.classList.toggle(c,!active));
+  el.setAttribute('aria-pressed',String(active));
+  const dot=el.querySelector('.quiz-dot');
+  dot.classList.toggle('bg-white',active);dot.classList.toggle('border-white',active);dot.classList.toggle('border-[#111111]',!active);dot.innerHTML=active?QUIZ_CHECK:'';
+ });
+}
+function renderQuiz(){
+ const b=$('#quizView');
+ if(stp<Q.length){
+  b.innerHTML=questionMarkup(stp);
+  b.querySelectorAll('.qopt').forEach(el=>el.onclick=()=>{
+   if(quizBusy)return;quizBusy=true;hap();sc[stp]=+el.dataset.i;
+   markQuizSelection(b,el);
+   setTimeout(()=>{stp++;quizBusy=false;renderQuiz()},220);
+  });
+  const qb=b.querySelector('#qBack');if(qb)qb.onclick=()=>{if(quizBusy)return;stp--;renderQuiz()};
+ }else{
+  const sum=sc.reduce((a,x)=>a+x,0);
+  let mi=0;sc.forEach((v,i)=>{if(v<sc[mi])mi=i});
+  const rec=sum===6?'topic-autonomy':REC[mi];
+  b.innerHTML=resultMarkup(rec,false,Math.round(sum/6*100));
+  b.querySelector('#qRe').onclick=()=>{sc=[];stp=0;quizBusy=false;renderQuiz();scrollToQuiz()};
+ }
+}
+initQuiz();
+
+if(window.lucide&&typeof window.lucide.createIcons==='function')window.lucide.createIcons();
+</script>
+<script>
+(function(){
+  const target=document.getElementById('heroFocusText');
+  if(!target)return;
+  const phrases=Array.from(document.querySelectorAll('.hero-focus .focus-size'),el=>el.textContent.trim());
+  if(phrases.length<2)return;
+  const motion=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+  let timer=null,index=0,chars=[],count=0;
+  function stop(){if(timer!==null){clearTimeout(timer);timer=null}}
+  function schedule(fn,ms){stop();if(!document.hidden&&!(motion&&motion.matches))timer=setTimeout(fn,ms)}
+  function typeNext(){
+    target.textContent=chars.slice(0,++count).join('');
+    if(count<chars.length)schedule(typeNext,43);
+    else schedule(nextPhrase,2600);
+  }
+  function nextPhrase(){
+    index=(index+1)%phrases.length;
+    chars=Array.from(phrases[index]);count=0;
+    typeNext();
+  }
+  function resume(){
+    stop();
+    target.textContent=phrases[index];
+    schedule(nextPhrase,2600);
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else resume()});
+  if(motion){
+    if(typeof motion.addEventListener==='function')motion.addEventListener('change',resume);
+    else if(typeof motion.addListener==='function')motion.addListener(resume);
+  }
+  resume();
+})();
+</script>
+<script>
+(()=>{const box=document.querySelector('.facts');
+if(!box||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const obs=new IntersectionObserver(([entry])=>{
+ if(!entry.isIntersecting)return;
+ obs.disconnect();const start=performance.now();
+ const nodes=box.querySelectorAll('[data-number]');
+ function draw(now){const p=Math.min(1,Math.max(0,(now-start)/950));nodes.forEach(el=>el.textContent=Math.round(Number(el.dataset.number)*(1-(1-p)**3)));if(p<1)requestAnimationFrame(draw)}
+ requestAnimationFrame(draw);
+},{threshold:.22});obs.observe(box)})();
+</script><script>
+(()=>{
+ const block=document.querySelector('#aboutMe .credentials');
+ if(!block)return;
+ const fit=()=>{
+  const width=block.clientWidth;
+  if(!width)return;
+  const spans=Array.from(block.children);
+  const measure=()=>Math.max(...spans.map(x=>x.getBoundingClientRect().width));
+  const set=n=>block.style.setProperty('--role-size', n+'px');
+  set(20.5);
+  let size=Math.min(20.5,Math.floor(205*(width-1)/measure())/10);
+  set(size);
+  while(measure()>width&&size>10){size-=.1;set(size)}
+ };
+ fit();
+ if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener?.('loadingdone',fit)}
+ let last=0;
+ if(window.ResizeObserver)new ResizeObserver(([entry])=>{if(entry.contentRect.width!==last){last=entry.contentRect.width;fit()}}).observe(block);
+ window.addEventListener('resize',fit);
+})();
+</script></body>
+</html>
